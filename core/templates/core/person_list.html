@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Core
+{% endblock %}
+{% block page_title %}
+Person Profiles
+{% endblock %}
+{% block app_css_files %}
+
+{% endblock %}
+{% block app_js_files %}
+
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fw-bolder mb-1 fs-3 lh-1">Person Profiles</h6>
+      </div>
+
+      <div class="clearfix mb-2 d-print-none">
+        <a href="{% url 'core:add_person_profile' %}" class="btn btn-dark bg-gradient btn-sm" role="button">Add New
+          Person</a>
+          <a href="{% url 'core:company_list' %}" class="btn btn-dark bg-gradient btn-sm" role="button">
+            Company List
+          </a>
+      </div>
+
+      <div class="container-fluid mt-4">
+
+        <div class="table-responsive-xl text-nowrap mb-3">
+          <table class="table table-sm table-striped compact small table-bordered table-hover">
+            <thead class="bg-dark bg-gradient text-white">
+              <tr>
+                <th class="bg-dark bg-gradient text-white text-center ">Id</th>
+                <th class="bg-dark bg-gradient text-white">Person Name</th>
+                <th class="bg-dark bg-gradient text-white">Designation</th>
+                <th class="bg-dark bg-gradient text-white">City</th>
+                <th class="bg-dark bg-gradient text-white">State</th>
+                <th class="bg-dark bg-gradient text-white">Country</th>
+                <th class="bg-dark bg-gradient text-white">Company</th>
+                <th class="bg-dark bg-gradient text-white">Sectors</th>
+                <th class="bg-dark bg-gradient text-white">Email</th>
+                <th class="bg-dark bg-gradient text-white">Contact</th>
+                <th class="bg-dark bg-gradient text-white text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for person in persons %}
+              <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ person.PersonName }}</td>
+                <td>{{ person.Designation }}</td>
+                <td>{{ person.City }}</td>
+                <td>{{ person.State }}</td>
+                <td>{{ person.Country }}</td>
+                <td>
+                  {% if person.CompanyProfile %}
+                  {{ person.CompanyProfile.CompanyName }}
+                  {% else %}
+                  <span class="text-muted">N/A</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% for sector in person.Sector.all %}
+                  <span class="badge bg-success">{{ sector.Sector }}</span>
+                  {% empty %}
+                  <span class="text-muted">None</span>
+                  {% endfor %}
+                </td>
+                <td>{{ person.EmailId1 }}</td>
+                <td>{{ person.ContactNo1 }}</td>
+                <td class="text-center">
+                  <a href="{% url 'core:edit_person_profile' person.id %}"
+                    class="btn btn-sm btn-outline-dark py-0">Edit</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="11" class="text-center text-muted">No person profiles found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+
+
+      </div>
+
+    </div>
+    <div class="col-md-2"></div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}

@@ -1,0 +1,190 @@
+<script>
+    $(document).ready(function() {
+        $('#listTable').DataTable({
+            pageLength: 10,
+            responsive: true,
+            ordering: true,
+            order: [[8, 'desc']], // Sort by Created Date by default
+            columnDefs: [{
+                orderable: false,
+                targets: [0, 9] // Disable ordering on serial number and actions column
+            }],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search properties..."
+            },
+            dom: '<"top"f>rt<"bottom"lip><"clear">'
+        });
+    });
+
+    function viewPropertyDetails(propertyId) {
+        // You can implement a modal view or redirect to detail page
+        // For now, let's redirect to edit page
+        window.location.href = `/core/property/edit/${propertyId}/`;
+    }
+
+    // Add tooltips
+    $(function () {
+        $('[title]').tooltip();
+    });
+</script>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2019-2025. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+
+function copyPropertyShareText(name, locality, city, price, url,unit_type,super_builtup_area,area_unit,furnishing_status, phone,brochureUrl) {
+
+    let additionalPhone='9870548275';
+	let brochureBlock = '';
+    if (brochureUrl!="None") {
+        brochureBlock = `
+📎 *Download Brochure*
+${brochureUrl}`;
+    }
+	
+	let contactBlock = '';
+    if (phone) {
+        contactBlock = `
+For site visit & enquiries:
+📞 ${phone} / ${additionalPhone}
+💬 WhatsApp available`;
+    }
+
+        const message =
+`🏡 *Property Details*
+
+*${name}*
+📍 ${locality}, ${city}
+
+💰 *Price:* ${price}
+🏠 *Type:* ${unit_type}
+📐 *Area:* ${super_builtup_area} ${area_unit}
+🛋 *Furnishing:* ${furnishing_status}
+
+🔗 *View full details & photos*
+${url}
+${contactBlock}
+${brochureBlock}`;
+
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(message).then(showCopyToast);
+        return;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = message;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+
+    showCopyToast();
+}
+
+function showCopyToast() {
+    const toast = document.createElement('div');
+    toast.innerText = "Property details copied!";
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.right = '20px';
+    toast.style.background = '#198754';
+    toast.style.color = '#fff';
+    toast.style.padding = '10px 16px';
+    toast.style.borderRadius = '6px';
+    toast.style.zIndex = 9999;
+    document.body.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 2000);
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+
+    if (!sidebar || !mainContent || !sidebarToggle) {
+        console.error('Sidebar elements not found');
+        return;
+    }
+
+    // Sidebar toggle
+    sidebarToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (window.innerWidth < 992) {
+
+            // Mobile
+            sidebar.classList.toggle('show');
+
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.toggle('show');
+            }
+
+        } else {
+
+            // Desktop
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+    });
+
+
+    // Mobile overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', function () {
+
+            sidebar.classList.remove('show');
+            sidebarOverlay.classList.remove('show');
+
+        });
+    }
+
+
+    // Active menu
+    const currentUrl = window.location.pathname;
+
+    document.querySelectorAll('#sidebar .nav-link').forEach(function (link) {
+
+        const href = link.getAttribute('href');
+
+        if (!href) {
+            return;
+        }
+
+        // Remove existing active
+        link.closest('.nav-item')?.classList.remove('active');
+
+        // Match current URL
+        if (href === currentUrl) {
+            link.closest('.nav-item')?.classList.add('active');
+        }
+
+    });
+
+});
+</script>

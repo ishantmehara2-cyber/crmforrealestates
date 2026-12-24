@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3 class="mb-3 text-danger">Due / Expiring Rentals (Next 7 Days)</h3>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Property</th>
+                <th>Tenant</th>
+                <th>End Date</th>
+                <th>Days Left</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rentals %}
+            <tr>
+                <td>{{ r.property_display }}</td>
+                <td>{{ r.tenant_name }}</td>
+                <td>{{ r.end_date }}</td>
+                <td>{{ r.days_remaining }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">No renewals due</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

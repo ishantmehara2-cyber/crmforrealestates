@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block app_title %}CRM{% endblock %}
+{% block page_title %}Error{% endblock %}
+{% block page_content %}
+{% include "core/includes/header.html" %}
+
+<div class="container-fluid mt-3">
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-4 text-center">
+            <div class="card shadow ">
+                <div class="card-body">
+                    <h5 class="card-title text-danger"><i class="bi bi-x-circle-fill"></i></h5>
+                    <p class="card-text text-danger">{{ error_message }}</p>
+
+                    <!-- Existing back button logic -->
+                    {% if arg5 %}
+                    <a href="{% url strpath arg1 arg2 arg3 arg4 arg5 %}"
+                        class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% elif arg4 %}
+                    <a href="{% url strpath arg1 arg2 arg3 arg4 %}"
+                        class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% elif arg3 %}
+                    <a href="{% url strpath arg1 arg2 arg3 %}"
+                        class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% elif arg2 %}
+                    <a href="{% url strpath arg1 arg2 %}"
+                        class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% elif arg1 %}
+                    <a href="{% url strpath arg1 %}"
+                        class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% else %}
+                    <a href="{% url strpath %}" class="btn btn-dark bg-gradient btn-sm">&nbsp;&nbsp;Back&nbsp;&nbsp;</a>
+                    {% endif %}
+
+                    <!-- ✅ New: Button to go directly to Import File List -->
+                    {% comment %} <a href="{% url 'core:import_file_list' %}"
+                        class="btn btn-dark bg-gradient btn-sm mt-2">
+                        &nbsp;&nbsp;Go to Import File List&nbsp;&nbsp;
+                    </a> {% endcomment %}
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4"></div>
+    </div>
+</div>
+
+{% include "core/includes/footer.html" %}
+{% endblock %}

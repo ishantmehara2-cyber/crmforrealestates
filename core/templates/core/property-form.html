@@ -1,0 +1,1795 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}Core{% endblock %}
+{% block page_title %}Property Management{% endblock %}
+
+{% block app_css_files %}
+<style>
+    /* Copy all CSS styles from previous templates */
+    :root {
+        --sky-blue: #0ea5e9;
+        --sky-blue-light: #7dd3fc;
+        --sky-blue-dark: #0369a1;
+        --sky-blue-bg: #f0f9ff;
+        --navy-dark: #1e293b;
+        --gray-light: #f8fafc;
+        --text-dark: #334155;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--sky-blue-bg);
+        color: var(--text-dark);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles */
+    #sidebar {
+        background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sky-blue-dark) 100%);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    #sidebar.collapsed {
+        width: 80px;
+    }
+
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+        display: none !important;
+    }
+
+    #sidebar.collapsed .nav-item {
+        justify-content: center !important;
+        padding: 0.75rem !important;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--sky-blue);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+    }
+
+    .sidebar-brand-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+        overflow-y: auto;
+        height: calc(100vh - 200px);
+    }
+
+    .nav-item {
+        margin: 0.25rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 0.75rem 1rem;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .nav-item.active {
+        background: var(--sky-blue);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-link:hover {
+        color: white !important;
+    }
+
+    .nav-icon {
+        font-size: 1.2rem;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .nav-item-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    /* User Profile in Sidebar */
+    .sidebar-user {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--sky-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+        border: 2px solid var(--sky-blue-light);
+    }
+
+    .user-info-text h6 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .user-info-text small {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    .user-dropdown-toggle::after {
+        display: none;
+    }
+
+    /* Main Content Area */
+    #main-content {
+        margin-left: 260px;
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+    }
+
+    #main-content.expanded {
+        margin-left: 80px;
+    }
+
+    /* Top Header */
+    .top-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        color: var(--sky-blue);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--sky-blue-bg);
+    }
+
+    .search-box {
+        position: relative;
+        max-width: 400px;
+    }
+
+    .search-box input {
+        padding: 0.5rem 1rem 0.5rem 2.5rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ef4444;
+        color: white;
+        font-size: 0.7rem;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Status Bar */
+    .status-bar {
+        background: linear-gradient(90deg, var(--sky-blue-dark), var(--sky-blue));
+        color: white;
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+        border-bottom: 2px solid white;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    /* Content Styling */
+    .content-wrapper {
+        padding: 2rem;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.1);
+    }
+
+    .card-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.25rem 1.5rem;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .card-title {
+        color: var(--navy-dark);
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Form Styling */
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0.15em;
+        border: 2px solid #cbd5e1;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--sky-blue);
+        border-color: var(--sky-blue);
+    }
+
+    .form-check-input:focus {
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+        border: none;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--sky-blue-dark), #075985);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-dark {
+        background: linear-gradient(135deg, var(--navy-dark), #374151);
+        border: none;
+        color: white;
+    }
+
+    .btn-dark:hover {
+        background: linear-gradient(135deg, #374151, #4b5563);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+    }
+
+    .btn-outline-secondary {
+        border-color: #cbd5e1;
+        color: #64748b;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #475569;
+    }
+
+    /* Badge Styling */
+    .badge {
+        padding: 0.35em 0.65em;
+        font-weight: 500;
+        font-size: 0.85em;
+        border-radius: 6px;
+    }
+
+    .bg-success {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+    }
+
+    .bg-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    }
+
+    .bg-danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    .bg-secondary {
+        background: linear-gradient(135deg, #64748b, #475569) !important;
+    }
+
+    .bg-dark {
+        background: linear-gradient(135deg, var(--navy-dark), #374151) !important;
+    }
+
+    .bg-info {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    }
+
+    /* Section Headers */
+    h5.border-bottom {
+        border-bottom: 2px solid #e2e8f0 !important;
+        padding-bottom: 0.5rem;
+        color: var(--navy-dark);
+    }
+
+    /* Form Sections */
+    .form-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Help Card */
+    .help-card {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        border: 1px solid #bae6fd;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        #sidebar {
+            transform: translateX(-100%);
+        }
+        
+        #sidebar.show {
+            transform: translateX(0);
+        }
+        
+        #main-content {
+            margin-left: 0 !important;
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .sidebar-overlay.show {
+            display: block;
+        }
+        
+        .content-wrapper {
+            padding: 1rem;
+        }
+    }
+
+    /* Required Field Indicator */
+    .required-field::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    /* Footer */
+    .footer {
+        background: white;
+        border-top: 1px solid #e2e8f0;
+        padding: 1.5rem;
+        margin-top: auto;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--sky-blue-light);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--sky-blue);
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/sidebar.html' %}
+
+<!-- Main Content -->
+<div id="main-content">
+    {% include 'core/includes/header.html' %}
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <!-- Messages Display -->
+        {% if messages %}
+        <div class="row mb-3">
+            <div class="col">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi {% if message.tags == 'success' %}bi-check-circle{% else %}bi-exclamation-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">
+                        <i class="bi bi-house me-2"></i>{{ title }}
+                    </h2>
+                    <a href="{% url 'core:property_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+                <p class="text-muted mt-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {{ edit_mode|yesno:"Edit property details,Add a new property" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Property Form -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Property Information
+                        </h5>
+                        {% if edit_mode and property %}
+                        <span class="badge bg-dark">
+                            <i class="bi bi-hash me-1"></i>{{ property.property_code }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="propertyForm" novalidate enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <!-- Form Errors -->
+                            {% if form.errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <strong>Please correct the following errors:</strong>
+                                <ul class="mb-0 mt-2">
+                                    {% for field, errors in form.errors.items %}
+                                        {% for error in errors %}
+                                            <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Basic Information -->
+                            <div class="form-section">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-info-circle me-2"></i>Basic Information
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.company.id_for_label }}" class="form-label required-field">
+                                                <i class="bi bi-building me-1"></i>Company
+                                            </label>
+                                            <div class="input-group">
+                                                {{ form.company }}
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
+                                                    <i class="bi bi-plus-lg"></i>
+                                                </button>
+                                            </div>
+                                            {% if form.company.errors %}
+                                            <div class="text-danger small mt-1">
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+                                                {% for error in form.company.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.property_name.id_for_label }}" class="form-label required-field">
+                                                <i class="bi bi-tag me-1"></i>Property Name
+                                            </label>
+                                            {{ form.property_name }}
+                                            {% if form.property_name.errors %}
+                                            <div class="text-danger small mt-1">
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+                                                {% for error in form.property_name.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.property_category.id_for_label }}" class="form-label">
+                                                <i class="bi bi-grid-3x3 me-1"></i>Property Category
+                                            </label>
+                                            {{ form.property_category }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.property_sub_type.id_for_label }}" class="form-label">
+                                                <i class="bi bi-house-door me-1"></i>Property Type
+                                            </label>
+                                            {{ form.property_sub_type }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.transaction_type.id_for_label }}" class="form-label">
+                                                <i class="bi bi-arrow-left-right me-1"></i>Transaction Type
+                                            </label>
+                                            {{ form.transaction_type }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.project_type.id_for_label }}" class="form-label">
+                                                <i class="bi bi-diagram-3 me-1"></i>Project Type
+                                            </label>
+                                            {{ form.project_type }}
+                                            <div class="mt-1">
+                                                {{ form.new_project_type }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.sales_status.id_for_label }}" class="form-label">
+                                                <i class="bi bi-graph-up me-1"></i>Sales Status
+                                            </label>
+                                            {{ form.sales_status }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.unit_type.id_for_label }}" class="form-label required-field">
+                                                <i class="bi bi-box me-1"></i>Unit Type
+                                            </label>
+                                            {{ form.unit_type }}
+                                            {% if form.unit_type.errors %}
+                                            <div class="text-danger small mt-1">
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+                                                {% for error in form.unit_type.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Property Specifications -->
+                            <div class="form-section">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-gear me-2"></i>Specifications
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.floor_number.id_for_label }}" class="form-label">
+                                                <i class="bi bi-building me-1"></i>Floor Number
+                                            </label>
+                                            {{ form.floor_number }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.bedrooms.id_for_label }}" class="form-label">
+                                                <i class="bi bi-door-closed me-1"></i>Bedrooms
+                                            </label>
+                                            {{ form.bedrooms }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.bathrooms.id_for_label }}" class="form-label">
+                                                <i class="bi bi-droplet me-1"></i>Bathrooms
+                                            </label>
+                                            {{ form.bathrooms }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.balconies.id_for_label }}" class="form-label">
+                                                <i class="bi bi-sun me-1"></i>Balconies
+                                            </label>
+                                            {{ form.balconies }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.car_parking.id_for_label }}" class="form-label">
+                                                <i class="bi bi-car-front me-1"></i>Car Parking
+                                            </label>
+                                            {{ form.car_parking }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.furnishing_status.id_for_label }}" class="form-label">
+                                                <i class="bi bi-house-heart me-1"></i>Furnishing Status
+                                            </label>
+                                            {{ form.furnishing_status }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.availability_status.id_for_label }}" class="form-label">
+                                                <i class="bi bi-check-circle me-1"></i>Availability Status
+                                            </label>
+                                            {{ form.availability_status }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pricing Section -->
+                            <div class="form-section">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-currency-rupee me-2"></i>Pricing
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.price.id_for_label }}" class="form-label">
+                                                <i class="bi bi-cash-stack me-1"></i>Price (₹)
+                                            </label>
+                                            {{ form.price }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.price_per_sqft.id_for_label }}" class="form-label">
+                                                <i class="bi bi-calculator me-1"></i>Price/sqft (₹)
+                                            </label>
+                                            {{ form.price_per_sqft }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.maintenance_charges.id_for_label }}" class="form-label">
+                                                <i class="bi bi-tools me-1"></i>Maintenance (₹)
+                                            </label>
+                                            {{ form.maintenance_charges }}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.security_deposit.id_for_label }}" class="form-label">
+                                                <i class="bi bi-shield-check me-1"></i>Security Deposit (₹)
+                                            </label>
+                                            {{ form.security_deposit }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12">
+                                        <div class="form-check form-switch mb-3">
+                                            {{ form.price_negotiable }}
+                                            <label class="form-check-label" for="{{ form.price_negotiable.id_for_label }}">
+                                                <i class="bi bi-arrow-left-right me-1"></i>Price Negotiable
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Area Section -->
+                            <div class="form-section">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-arrows-fullscreen me-2"></i>Area Details
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.super_builtup_area.id_for_label }}" class="form-label">
+                                                Super Built-up Area
+                                            </label>
+                                            {{ form.super_builtup_area }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.builtup_area.id_for_label }}" class="form-label">
+                                                Built-up Area
+                                            </label>
+                                            {{ form.builtup_area }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.carpet_area.id_for_label }}" class="form-label">
+                                                Carpet Area
+                                            </label>
+                                            {{ form.carpet_area }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.area_unit.id_for_label }}" class="form-label">
+                                                <i class="bi bi-rulers me-1"></i>Area Unit
+                                            </label>
+                                            {{ form.area_unit }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+							<!-- Amenities Details -->
+							<div class="form-section">
+								<h6 class="mb-3 border-bottom pb-2">
+									<i class="bi bi-stars me-2"></i>Amenities
+								</h6>
+
+								<div class="row g-2">
+									{% for checkbox in form.amenities %}
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="form-check mb-2">
+											{{ checkbox.tag }}
+											<label class="form-check-label">
+												<i class="bi bi-check-circle me-1 text-success"></i>
+												{{ checkbox.choice_label }}
+											</label>
+										</div>
+									</div>
+									{% endfor %}
+								</div>
+							</div>
+
+							<!-- Location Details -->
+							<div class="form-section">
+								<h6 class="mb-3 border-bottom pb-2">
+									<i class="bi bi-geo-alt me-2"></i>Location Details
+								</h6>
+
+								<div class="row g-3">
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.city.id_for_label }}" class="form-label">
+												<i class="bi bi-building me-1"></i>City
+											</label>
+											{{ form.city }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.locality.id_for_label }}" class="form-label">
+												<i class="bi bi-geo me-1"></i>Locality
+											</label>
+											{{ form.locality }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.landmark.id_for_label }}" class="form-label">
+												<i class="bi bi-signpost me-1"></i>Landmark
+											</label>
+											{{ form.landmark }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.pincode.id_for_label }}" class="form-label">
+												<i class="bi bi-mailbox me-1"></i>Pincode
+											</label>
+											{{ form.pincode }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.latitude.id_for_label }}" class="form-label">
+												<i class="bi bi-compass me-1"></i>Latitude
+											</label>
+											{{ form.latitude }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.longitude.id_for_label }}" class="form-label">
+												<i class="bi bi-compass-fill me-1"></i>Longitude
+											</label>
+											{{ form.longitude }}
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Ownership & Legal Details -->						
+							<div class="form-section">
+								<h6 class="mb-3 border-bottom pb-2">
+									<i class="bi bi-file-earmark-text me-2"></i>Ownership & Legal
+								</h6>
+
+								<div class="row g-3">
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.ownership_type.id_for_label }}" class="form-label">
+												<i class="bi bi-person-badge me-1"></i>Ownership Type
+											</label>
+											{{ form.ownership_type }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.rera_number.id_for_label }}" class="form-label">
+												<i class="bi bi-patch-check me-1"></i>RERA Number
+											</label>
+											{{ form.rera_number }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.possession_status.id_for_label }}" class="form-label">
+												<i class="bi bi-hourglass-split me-1"></i>Possession Status
+											</label>
+											{{ form.possession_status }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label for="{{ form.possession_date.id_for_label }}" class="form-label">
+												<i class="bi bi-calendar-event me-1"></i>Possession Date
+											</label>
+											{{ form.possession_date }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Description For Whatsapp and SEO Details -->
+							<div class="form-section">
+								<h6 class="mb-3 border-bottom pb-2">
+									<i class="bi bi-card-text me-2"></i>Property Description
+								</h6>
+
+								<div class="row">
+									<div class="col-12">
+										<div class="mb-3">
+											<label for="{{ form.short_description.id_for_label }}" class="form-label">
+												<i class="bi bi-chat-left-text me-1"></i>Short Description
+											</label>
+											{{ form.short_description }}
+											<div class="form-text">One-liner used in WhatsApp & listings</div>
+										</div>
+									</div>
+
+									<div class="col-12">
+										<div class="mb-3">
+											<label for="{{ form.detailed_description.id_for_label }}" class="form-label">
+												<i class="bi bi-file-text me-1"></i>Detailed Description
+											</label>
+											{{ form.detailed_description }}
+											<div class="form-text">Full sales pitch & SEO description</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+							<!-- Other Details -->
+                            <div class="form-section">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-globe me-2"></i>Other Details
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.website_slug.id_for_label }}" class="form-label required-field">
+                                                <i class="bi bi-link-45deg me-1"></i>Website Slug
+                                            </label>
+                                            {{ form.website_slug }}
+                                            <div class="form-text">URL-friendly name</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                        <div class="mb-3">
+                                            <label for="{{ form.custom_domain.id_for_label }}" class="form-label">
+                                                <i class="bi bi-globe2 me-1"></i>Custom Domain
+                                            </label>
+                                            {{ form.custom_domain }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex align-items-center mt-4">
+                                        <div class="form-check form-switch mb-3">
+                                            {{ form.crm_visibility }}
+                                            <label class="form-check-label ms-1" for="{{ form.crm_visibility.id_for_label }}">
+                                                <i class="bi bi-eye me-1"></i>CRM Visible
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex align-items-center mt-4">
+                                        <div class="form-check form-switch mb-3">
+                                            {{ form.IsActive }}
+                                            <label class="form-check-label ms-1" for="{{ form.IsActive.id_for_label }}">
+                                                <i class="bi bi-power me-1"></i>Active
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+							<div class="form-section">
+								<h6 class="mb-3 border-bottom pb-2">
+									<i class="bi bi-telephone me-2"></i>Contact Details (Shown to Customer)
+								</h6>
+
+								<div class="row g-3">
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label class="form-label">Contact Name</label>
+											{{ form.contact_name }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label class="form-label">Contact Email</label>
+											{{ form.contact_email }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label class="form-label">Contact Phone</label>
+											{{ form.contact_phone }}
+										</div>
+									</div>
+
+									<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+										<div class="mb-3">
+											<label class="form-label">WhatsApp Number</label>
+											{{ form.contact_whatsapp }}
+											<div class="form-text">Used on property share page</div>
+										</div>
+									</div>
+								</div>
+							</div>
+                            <div class="form-section mt-4">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-file-earmark-pdf me-2"></i>Property Brochure
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="{{ form.brochure_file.id_for_label }}" class="form-label">
+                                            Upload Brochure (PDF)
+                                        </label>
+                                        {{ form.brochure_file }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ form.brochure_drive_url.id_for_label }}" class="form-label">
+                                            Or paste Drive Link
+                                        </label>
+                                        {{ form.brochure_drive_url }}
+                                    </div>
+                                </div>
+
+                                {% if edit_mode and property.brochure_drive_url %}
+                                    <div class="mt-2 d-flex gap-2">
+                                        <a href="{{ property.brochure_drive_url }}"
+                                        target="_blank"
+                                        class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View Current Brochure
+                                        </a>
+                                        <button type="button"
+                                                id="deleteBrochureBtn"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-delete-url="{% url 'core:delete_property_brochure' property.id %}">
+                                            <i class="bi bi-trash"></i> Delete Brochure
+                                        </button>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-section mt-4">
+                                <h6 class="mb-3 border-bottom pb-2">
+                                    <i class="bi bi-images me-2"></i>Upload Property Images
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="id_property_images" class="form-label fw-semibold">
+                                            Select Property Images (You can select multiple photos at once)
+                                        </label>
+                                        <input type="file" name="property_images" id="id_property_images" class="form-control form-control-sm" multiple accept="image/*">
+                                        <div class="form-text text-muted">
+                                            Hold <strong>Ctrl</strong> (or <strong>Cmd</strong> on Mac) to select multiple images. Uploaded images are automatically used as property cover thumbnails and featured in your portal background slider animation.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary flex-grow-1" id="submitBtn" data-original-text="{{ edit_mode|yesno:'Update Property,Add Property' }}">
+                                            <i class="bi bi-check-circle me-2"></i>
+                                            {{ edit_mode|yesno:"Update Property,Add Property" }}
+                                        </button>
+                                        <a href="{% url 'core:property_list' %}" class="btn btn-outline-secondary">
+                                            <i class="bi bi-x-circle me-1"></i>Cancel
+                                        </a>
+                                        <button type="reset" class="btn btn-outline-danger">
+                                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        
+                        <!-- Add Company Modal -->
+                        <div class="modal fade" id="addCompanyModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content" style="border-radius:14px;">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="bi bi-building me-2"></i>Add New Company</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="companyModalError" class="alert alert-danger d-none"></div>
+                                <div class="mb-3">
+                                <label class="form-label">Company Name *</label>
+                                <input type="text" id="newCompanyName" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                <label class="form-label">Contact Number</label>
+                                <input type="text" id="newCompanyContact" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                <label class="form-label">Sector</label>
+                                <input type="text" id="newCompanySector" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                <label class="form-label">Website</label>
+                                <input type="url" id="newCompanyWebsite" class="form-control" placeholder="https://">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" id="saveCompanyBtn">
+                                <i class="bi bi-check-circle me-1"></i>Save Company
+                                </button>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+
+                        
+                    </div>
+					
+					<!-- Attachment Details -->
+						{% if edit_mode and property %}
+						<div class="form-section mt-4">
+							<h6 class="mb-3 border-bottom pb-2">
+								<i class="bi bi-images me-2"></i>Property Media (URLs)
+							</h6>
+
+							<div class="row align-items-end">
+								<div class="col-md-3">
+									<label class="form-label">Type</label>
+									{{ media_form.media_type }}
+								</div>
+
+								<div class="col-md-3">
+									<label class="form-label">Title</label>
+									{{ media_form.title }}
+								</div>
+
+                                <!-- inside the "Property Media (URLs)" form-section, replace the URL column -->
+                                <div class="col-md-4">
+                                    <label class="form-label">Upload File</label>
+                                    {{ media_form.uploaded_file }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Or paste Drive URL</label>
+                                    {{ media_form.google_drive_url }}
+                                </div>
+
+								<div class="col-md-2">
+									<div class="form-check">
+										{{ media_form.is_cover }}
+										<label class="form-check-label">Cover</label>
+									</div>
+								</div>
+							</div>
+
+							<button type="button"
+									id="addMediaBtn"
+									class="btn btn-sm btn-dark mt-3">
+								<i class="bi bi-plus-circle"></i> Add Media
+							</button>
+						</div>
+						{% endif %}
+							
+                        <div class="row mt-3" id="mediaContainer">
+                            {% for media in property.media.all %}
+                                <div class="col-md-3 mb-3" id="media-card-{{ media.id }}">
+                                    <div class="card h-100">
+                                        <div class="card-body p-2">
+                                            <small class="text-muted">{{ media.media_type|upper }}</small>
+                                            <p class="mb-1">{{ media.title|default:"-" }}</p>
+
+                                            <a href="{{ media.google_drive_url }}"
+                                            target="_blank"
+                                            class="btn btn-sm btn-outline-primary w-100 mb-1">
+                                                Open
+                                            </a>
+
+                                            {% if media.is_cover %}
+                                                <span class="badge bg-success w-100 mb-1">Cover</span>
+                                            {% endif %}
+
+                                            <button class="btn btn-sm btn-outline-danger w-100"
+                                                    data-delete-url="{% url 'core:delete_property_media' 0 %}"
+                                                    onclick="deleteMedia({{ media.id }}, this)">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                </div>
+            </div>
+            
+            <!-- Help Section -->
+            <!-- <div class="col-lg-4">
+                <div class="card mb-3 help-card">
+                    <div class="card-header d-flex align-items-center">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <h6 class="mb-0">Quick Tips</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-asterisk text-danger me-2"></i>
+                                <span class="small">Fields marked with * are required</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-hash text-primary me-2"></i>
+                                <span class="small">Property code is auto-generated</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-eye-slash text-warning me-2"></i>
+                                <span class="small">Set "CRM Visible" to control visibility</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-calculator text-success me-2"></i>
+                                <span class="small">Price per sqft auto-calculates</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                {% if edit_mode and property %}
+                <div class="card">
+                    <div class="card-header d-flex align-items-center">
+                        <i class="bi bi-clock-history me-2"></i>
+                        <h6 class="mb-0">Property History</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="text-muted">Property Code</small>
+                                    <span class="badge bg-dark">{{ property.property_code }}</span>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="text-muted">Created</small>
+                                    <small>{{ property.CreatedTs|date:"d M Y, h:i A" }}</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="text-muted">Modified</small>
+                                    <small>{{ property.ModifiedTs|date:"d M Y, h:i A" }}</small>
+                                </div>
+                            </div>
+                            {% if property.CreatedBy %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="text-muted">Created By</small>
+                                    <small>{{ property.CreatedBy.UserName }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if property.ModifiedBy %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="text-muted">Modified By</small>
+                                    <small>{{ property.ModifiedBy.UserName }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                    <small class="text-muted">Status</small>
+                                    <span class="badge bg-{% if property.availability_status == 'available' %}success{% elif property.availability_status == 'reserved' %}warning{% elif property.availability_status == 'sold' %}danger{% else %}secondary{% endif %}">
+                                        {{ property.get_availability_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div> -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2019-2025. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+// --- Add Company ---
+document.getElementById('saveCompanyBtn').addEventListener('click', function () {
+    const name = document.getElementById('newCompanyName').value.trim();
+    const contact = document.getElementById('newCompanyContact').value.trim();
+    const sector = document.getElementById('newCompanySector').value.trim();
+    const website = document.getElementById('newCompanyWebsite').value.trim();
+    const errorBox = document.getElementById('companyModalError');
+    errorBox.classList.add('d-none');
+
+    if (!name) {
+        errorBox.textContent = "Company name is required.";
+        errorBox.classList.remove('d-none');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('CompanyName', name);
+    formData.append('CompanyContactNo', contact);
+    formData.append('CompanySector', sector);
+    formData.append('CompanyWebsite', website);
+
+    fetch("{% url 'core:company_quick_create' %}", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.success) {
+            errorBox.textContent = data.error || "Could not save company.";
+            errorBox.classList.remove('d-none');
+            return;
+        }
+        const companySelect = document.getElementById('id_company');
+        const opt = document.createElement('option');
+        opt.value = data.id;
+        opt.text = data.name;
+        opt.selected = true;
+        companySelect.appendChild(opt);
+
+        ['newCompanyName', 'newCompanyContact', 'newCompanySector', 'newCompanyWebsite']
+            .forEach(id => document.getElementById(id).value = '');
+
+        bootstrap.Modal.getInstance(document.getElementById('addCompanyModal')).hide();
+    })
+    .catch(() => {
+        errorBox.textContent = "Something went wrong. Please try again.";
+        errorBox.classList.remove('d-none');
+    });
+});
+
+
+</script>
+<script>
+document.getElementById("id_website_slug").addEventListener("input", function() {
+    this.value = this.value
+        .toLowerCase()
+        .replace(/\s+/g, '-')        // replace space with -
+        .replace(/[^a-z0-9-]/g, ''); // remove invalid chars
+});
+</script>
+<!-- JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+    
+    sidebarToggle.addEventListener('click', function() {
+        if (window.innerWidth < 992) {
+            sidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+        } else {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+    });
+    
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('show');
+        sidebarOverlay.classList.remove('show');
+    });
+    
+    // Real-time clock
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        };
+        document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    // Set active menu
+    const currentUrl = window.location.pathname;
+    const navItems = document.querySelectorAll('.nav-link');
+    navItems.forEach(function(item) {
+        if (item.getAttribute('href') === currentUrl) {
+            item.closest('.nav-item').classList.add('active');
+        }
+    });
+    
+    // Form functionality
+    const form = document.getElementById('propertyForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form) {
+        // Add form-control class to form fields
+        const formFields = form.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], textarea, select');
+        formFields.forEach(field => {
+            field.classList.add('form-control');
+            if (field.tagName === 'SELECT') {
+                field.classList.add('form-select');
+            }
+        });
+        
+        // Form validation
+        const requiredFields = ['company', 'property_name', 'unit_type'];
+        
+        requiredFields.forEach(fieldName => {
+            const field = document.getElementById(`id_${fieldName}`);
+            if (field) {
+                field.addEventListener('blur', validateField);
+                field.addEventListener('change', validateField);
+            }
+        });
+        
+        function validateField(e) {
+            const field = e.target;
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                return false;
+            } else {
+                field.classList.remove('is-invalid');
+                return true;
+            }
+        }
+        
+        // Auto-calculate price per sqft
+        const priceField = document.getElementById('id_price');
+        const areaField = document.getElementById('id_super_builtup_area');
+        const pricePerSqftField = document.getElementById('id_price_per_sqft');
+        
+        function calculatePricePerSqft() {
+            if (priceField && areaField && pricePerSqftField) {
+                const price = parseFloat(priceField.value) || 0;
+                const area = parseFloat(areaField.value) || 0;
+                
+                if (price > 0 && area > 0 && (!pricePerSqftField.value || pricePerSqftField.value == '0.00')) {
+                    const pricePerSqft = price / area;
+                    pricePerSqftField.value = pricePerSqft.toFixed(2);
+                }
+            }
+        }
+        
+        if (priceField && areaField) {
+            priceField.addEventListener('change', calculatePricePerSqft);
+            areaField.addEventListener('change', calculatePricePerSqft);
+        }
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+
+            requiredFields.forEach(fieldName => {
+                const field = document.getElementById(`id_${fieldName}`);
+                if (field && !field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                const firstError = form.querySelector('.is-invalid');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+                showToast('error', 'Please fill in all required fields.');
+                return false;
+            }
+
+            if (submitBtn) {
+                const brochureInput = document.getElementById('id_brochure_file');
+                const isUploading = brochureInput && brochureInput.files.length > 0;
+
+                submitBtn.innerHTML = isUploading
+                    ? '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Uploading to Drive...'
+                    : '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Saving...';
+                submitBtn.disabled = true;
+
+                // Safety net only — normal success flow redirects away before this fires
+                setTimeout(() => {
+                    submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + submitBtn.dataset.originalText;
+                    submitBtn.disabled = false;
+                }, 60000); // generous timeout for large file uploads
+            }
+
+            return true;
+        });
+}
+    
+    // Toast notification
+    function showToast(type, message) {
+        const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+        const toastId = 'toast-' + Date.now();
+        const toast = document.createElement('div');
+        
+        toast.id = toastId;
+        toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-x-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', function () {
+            toast.remove();
+        });
+    }
+    
+    function createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container position-fixed top-0 end-0 p-3';
+        document.body.appendChild(container);
+        return container;
+    }
+    
+    // Initialize tooltips
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(el => new bootstrap.Tooltip(el));
+});
+</script>
+{% if edit_mode %}
+<script>
+document.getElementById('deleteBrochureBtn')?.addEventListener('click', function () {
+    if (!confirm("Delete this brochure? This cannot be undone.")) return;
+
+    const btn = this;
+    const url = btn.dataset.deleteUrl;
+    const csrftoken = getCookie("csrftoken"); // already defined in your media script block
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": csrftoken,
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            btn.closest('.d-flex').remove(); // removes both View + Delete buttons
+            document.getElementById("id_brochure_drive_url").value="";
+        } else {
+            
+            alert(data.message || "Could not delete brochure.");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-trash"></i> Delete Brochure';
+        }
+    })
+    .catch(err => {
+        console.error("Delete failed:", err);
+        alert("Something went wrong deleting the brochure.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-trash"></i> Delete Brochure';
+    });
+});
+</script>
+
+<script>
+document.getElementById("addMediaBtn")?.addEventListener("click", function () {
+    const mediaType = document.getElementById("id_media_type").value;
+    const title = document.getElementById("id_title").value;
+    const fileInput = document.getElementById("id_uploaded_file");
+    const url = document.getElementById("id_google_drive_url").value;
+    const isCover = document.getElementById("id_is_cover").checked;
+    const btn = this;
+
+    if (!mediaType || (!fileInput.files.length && !url)) {
+        alert("Media type and either a file or a URL are required");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("media_type", mediaType);
+    formData.append("title", title);
+    formData.append("is_cover", isCover);
+    if (fileInput.files.length) {
+        formData.append("uploaded_file", fileInput.files[0]);
+    } else {
+        formData.append("google_drive_url", url);
+    }
+
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Uploading...';
+    btn.disabled = true;
+
+    fetch("{% url 'core:ajax_add_property_media' property.id %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            appendMediaCard(data.media);
+            document.getElementById("id_title").value = "";
+            document.getElementById("id_google_drive_url").value = "";
+            fileInput.value = "";
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(() => {
+        alert("Upload failed. Please try again.");
+    })
+    .finally(() => {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    });
+});
+
+</script>
+
+<script>
+
+
+function appendMediaCard(media) {
+    const container = document.getElementById("mediaContainer");
+    const coverBadge = media.is_cover
+        ? `<span class="badge bg-success w-100 mb-1">Cover</span>`
+        : '';
+
+    const card = `
+        <div class="col-md-3 mb-3" id="media-card-${media.id}">
+            <div class="card h-100">
+                <div class="card-body p-2">
+                    <small class="text-muted">${media.media_type.toUpperCase()}</small>
+                    <p class="mb-1">${media.title || '-'}</p>
+                    <a href="${media.google_drive_url}" target="_blank" class="btn btn-sm btn-outline-primary w-100 mb-1">Open</a>
+                    ${coverBadge}
+                    <button class="btn btn-sm btn-outline-danger w-100"
+                            data-delete-url="/property/media/0/delete/"
+                            onclick="deleteMedia(${media.id}, this)">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML("afterbegin", card);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+<script>
+function deleteMedia(mediaId, btn) {
+    if (!confirm("Delete this media?")) return;
+
+    const url = btn.dataset.deleteUrl.replace('/0/', `/${mediaId}/`);
+    const csrftoken = getCookie("csrftoken");
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": csrftoken
+        }
+    })
+    .then(res => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+    })
+    .then(data => {
+        if (data.success === true) {
+            document.getElementById(`media-card-${mediaId}`).remove();
+        } else {
+            alert(data.message || "Could not delete media.");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-trash"></i> Delete';
+        }
+    })
+    .catch(err => {
+        console.error("Delete failed:", err);
+        alert("Something went wrong deleting the media. Check console for details.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-trash"></i> Delete';
+    });
+}
+</script>
+{% endif %}
+
+
+{% endblock %}

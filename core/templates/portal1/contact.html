@@ -1,0 +1,69 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Contact Us</h1>
+        <p class="text-muted">We are here to help you</p>
+    </div>
+
+    <div class="row">
+
+        <!-- Contact Details -->
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+
+                <h5 class="fw-bold mb-3">Office Details</h5>
+
+                <p><strong>Company:</strong> {{ content.company_name }}</p>
+                <p><strong>Address:</strong> {{ content.address }}</p>
+                <p><strong>Phone:</strong> {{ content.phone }}</p>
+                <p><strong>Email:</strong> {{ content.email }}</p>
+                <p><strong>WhatsApp:</strong>
+                    <a href="https://wa.me/{{ content.whatsapp }}"
+                       target="_blank"
+                       class="text-success fw-semibold">
+                       {{ content.whatsapp }}
+                    </a>
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+		<!--
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+
+                <h5 class="fw-bold mb-3">Send Message</h5>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="text" name="name"
+                           class="form-control mb-3"
+                           placeholder="Your Name">
+
+                    <input type="email" name="email"
+                           class="form-control mb-3"
+                           placeholder="Your Email">
+
+                    <textarea name="message"
+                              class="form-control mb-3"
+                              rows="4"
+                              placeholder="Your Message"></textarea>
+
+                    <button class="btn btn-primary w-100">
+                        Send Message
+                    </button>
+                </form>
+
+            </div>
+        </div>
+		-->
+
+    </div>
+
+</div>
+
+{% endblock %}

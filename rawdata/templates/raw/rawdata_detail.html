@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+ RawData List
+{% endblock %}
+{% block page_title %}
+  
+{% endblock %}
+{% block app_css_files %}
+{% endblock %}
+{% block app_js_files %}
+{% endblock %}
+
+{% block page_content %}
+  {% include 'core/includes/header.html' %}<div class="row">
+
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Raw Data Details</h3>
+            </div>
+            
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Company Name:</dt>
+                    <dd class="col-sm-8">{{ raw_data.CompanyName|default:"-" }}</dd>
+                    
+                    <dt class="col-sm-4">Website:</dt>
+                    <dd class="col-sm-8">{{ raw_data.CompanyWebsite|default:"-" }}</dd>
+                    
+                    <dt class="col-sm-4">Person Name:</dt>
+                    <dd class="col-sm-8">{{ raw_data.PersonName|default:"-" }}</dd>
+                    
+                    <dt class="col-sm-4">Designation:</dt>
+                    <dd class="col-sm-8">
+                        {% if raw_data.PersonDesignation %}
+                            {{ raw_data.PersonDesignation.Title }} (Level {{ raw_data.PersonDesignation.Level }})
+                        {% else %}
+                            -
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Contacts:</dt>
+                    <dd class="col-sm-8">
+                        {{ raw_data.PersonContact1|default:"-" }}<br>
+                        {{ raw_data.PersonContact2|default:"" }}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Emails:</dt>
+                    <dd class="col-sm-8">
+                        {{ raw_data.PersonEmailID1|default:"-" }}<br>
+                        {{ raw_data.PersonEmailID2|default:"" }}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Location:</dt>
+                    <dd class="col-sm-8">
+                        {% if raw_data.PersonCity %}{{ raw_data.PersonCity }}{% endif %}
+                        {% if raw_data.PersonState %}, {{ raw_data.PersonState }}{% endif %}
+                        {% if raw_data.PersonCountry %}, {{ raw_data.PersonCountry }}{% endif %}
+                    </dd>
+                </dl>
+            </div>
+            
+            <div class="card-footer">
+                <a href="{% url 'raw:create-alpha-from-raw' raw_data_id=raw_data.pk %}" 
+                   class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create New Alpha Data
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Linked Alpha Data Records</h3>
+            </div>
+            
+            <div class="card-body p-0">
+                {% if linked_alpha_data %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Person</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alpha in linked_alpha_data %}
+                        <tr>
+                            <td>{{ alpha.PersonName|default:"-" }}</td>
+                            <td>{{ alpha.PersonContactNumber1|default:"-" }}</td>
+                            <td>{{ alpha.PersonEmailId|default:"-" }}</td>
+                            <td>
+                                <a href="#" class="btn btn-info btn-sm" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-3">
+                    <p class="text-muted">No alpha data linked to this raw record yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

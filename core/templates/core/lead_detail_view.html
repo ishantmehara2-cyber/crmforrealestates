@@ -1,0 +1,902 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+
+{% endblock %}
+{% block page_title %}
+Lead Detailed View - {{ CRUD }}
+{% endblock %}
+{% block app_css_files %}
+
+{% endblock %}
+{% block app_js_files %}
+
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container mt-4">
+  <div class="text-center mb-3 border-bottom">
+    <h6 class="text-dark fw-bolder mb-1 lh-1">Lead Detailed View</h6>
+  </div>
+
+  <div class="row">
+  
+<div class="col-md-4">
+  <div class="card p-0 shadow-sm rounded-4 border overflow-hidden">
+    <!-- Card Header with accent color and edit button -->
+    <div class="card-header bg-secondary-subtle bg-opacity-10 border-0 py-3 d-flex justify-content-between align-items-center">
+      <h6 class="text-dark fw-bold mb-0 d-flex align-items-center">
+        <i class="bi bi-person-badge me-2 fs-5"></i> Lead Information
+      </h6>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editLeadModal">
+        <i class="bi bi-pencil-square me-1"></i> Edit
+      </button>
+    </div>
+
+    <div class="card-body p-3">
+      <!-- Company Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-building me-2"></i> Company Details
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-buildings me-2"></i>Name:
+            </span>
+            <span class="fw-medium">{{ lead.CompanyName }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-globe me-2"></i>Website:
+            </span>
+            {% if lead.CompanyWebsite %}
+            <a href="{{ lead.CompanyWebsite }}" target="_blank" class="text-decoration-none text-truncate">{{ lead.CompanyWebsite }}</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-tags me-2"></i>Sectors:
+            </span>
+            <span>{{ lead.Sectors|default:"-" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-person-lines-fill me-2"></i> Contact Details
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-person me-2"></i>Name:
+            </span>
+            <span class="fw-medium">{{ lead.PersonName }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-briefcase me-2"></i>Title:
+            </span>
+            <span>{{ lead.Desingnation }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email:
+            </span>
+            {% if lead.PersonEmailId %}
+            <a href="mailto:{{ lead.PersonEmailId }}" class="text-decoration-none">{{ lead.PersonEmailId }}</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email 2:
+            </span>
+            {% if lead.PersonEmailId2 %}
+            <a href="mailto:{{ lead.PersonEmailId2 }}" class="text-decoration-none">{{ lead.PersonEmailId2 }}</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-telephone me-2"></i>Phone:
+            </span>
+            <div>
+              {% if lead.PersonContactNumber1 %}
+              <div>{{ lead.PersonContactNumber1 }}</div>
+              {% endif %}
+              {% if lead.PersonContactNumber2 %}
+              <div>{{ lead.PersonContactNumber2 }}</div>
+              {% endif %}
+              {% if lead.PersonContactNumber3 %}
+              <div>{{ lead.PersonContactNumber3 }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-geo-alt me-2"></i>Location:
+            </span>
+            <span>
+              {% if lead.PersonCity %}{{ lead.PersonCity }}{% endif %}
+              {% if lead.State %}, {{ lead.State }}{% endif %}
+              {% if lead.Country %}, {{ lead.Country }}{% endif %}
+            </span>
+          </div>
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-linkedin me-2"></i>LinkedIn:
+            </span>
+            {% if lead.LinkedinUrl %}
+            <a href="{{ lead.LinkedinUrl }}" target="_blank" class="text-decoration-none text-truncate">View Profile</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Source Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-sourceforge me-2"></i> Source Information
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-building me-2"></i>Company:
+            </span>
+            <span>{{ lead.SourceCompany }}</span>
+          </div>
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-person me-2"></i>Person:
+            </span>
+            <span>{{ lead.SourcePerson }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags Section -->
+      <div>
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center"><i
+                class="bi bi-tags me-2"></i> Classification</h6>
+            <div class="ps-3">
+              <div class="d-flex mb-2 align-items-center">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-bookmark me-2"></i>Topic:</span>
+                {% if lead.Topic %}
+                <span class="badge rounded-pill bg-gradient bg-dark bg--75 py-2 px-3">{{ lead.Topic }}</span>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+              <div class="d-flex align-items-center">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-megaphone me-2"></i>Campaign:</span>
+                {% if lead.Campaign %}
+                <span class="badge rounded-pill bg-gradient bg-success bg--75 py-2 px-3">{{ lead.Campaign }}</span>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+            </div>
+
+{% comment %}             
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-tags me-2"></i> Classification
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2 align-items-center">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-bookmark me-2"></i>Topic:
+            </span>
+            {% if lead.Topic %}
+            <span class="badge rounded-pill bg-gradient bg-dark bg--75 py-2 px-3">{{ lead.Topic.Name }}</span>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          
+          <div class="d-flex align-items-center">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-megaphone me-2"></i>Campaign:
+            </span>
+            {% if lead.Campaign %}
+            <span class="badge rounded-pill bg-gradient bg-success bg--75 py-2 px-3">{{ lead.Campaign.Name }}</span>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %} 
+          </div>
+        </div>{% endcomment %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Lead Modal -->
+<div class="modal fade" id="editLeadModal" tabindex="-1" aria-labelledby="editLeadModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editLeadModalLabel">Edit Lead Information</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{% url 'core:lead_detail_view' pk=lead.pk %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-uppercase small fw-bold text-muted mb-3">Company Details</h6>
+              <div class="mb-3">
+                <label for="company_name" class="form-label">Company Name</label>
+                <input type="text" class="form-control" id="company_name" name="company_name" value="{{ lead.CompanyName|default:'' }}">
+              </div>
+              <div class="mb-3">
+                <label for="company_website" class="form-label">Company Website</label>
+                <input type="url" class="form-control" id="company_website" name="company_website" value="{{ lead.CompanyWebsite|default:'' }}">
+              </div>
+              <div class="mb-3">
+                <label for="sectors" class="form-label">Sectors</label>
+                <input type="text" class="form-control" id="sectors" name="sectors" value="{{ lead.Sectors|default:'' }}">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-uppercase small fw-bold text-muted mb-3">Contact Details</h6>
+              <div class="mb-3">
+                <label for="person_name" class="form-label">Contact Name</label>
+                <input type="text" class="form-control" id="person_name" name="person_name" value="{{ lead.PersonName|default:'' }}">
+              </div>
+              <div class="mb-3">
+                <label for="designation" class="form-label">Designation</label>
+                <input type="text" class="form-control" id="designation" name="designation" value="{{ lead.Desingnation|default:'' }}">
+              </div>
+              <div class="mb-3">
+                <label for="person_email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="person_email" name="person_email" value="{{ lead.PersonEmailId|default:'' }}">
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="phone_1" class="form-label">Phone 1</label>
+                <input type="tel" class="form-control" id="phone_1" name="phone_1" value="{{ lead.PersonContactNumber1|default:'' }}">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="phone_2" class="form-label">Phone 2</label>
+                <input type="tel" class="form-control" id="phone_2" name="phone_2" value="{{ lead.PersonContactNumber2|default:'' }}">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="phone_3" class="form-label">Phone 3</label>
+                <input type="tel" class="form-control" id="phone_3" name="phone_3" value="{{ lead.PersonContactNumber3|default:'' }}">
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="person_city" class="form-label">City</label>
+                <input type="text" class="form-control" id="person_city" name="person_city" value="{{ lead.PersonCity|default:'' }}">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="state" class="form-label">State</label>
+                <input type="text" class="form-control" id="state" name="state" value="{{ lead.State|default:'' }}">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="country" class="form-label">Country</label>
+                <input type="text" class="form-control" id="country" name="country" value="{{ lead.Country|default:'' }}">
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-12">
+              <div class="mb-3">
+                <label for="linkedin_url" class="form-label">LinkedIn URL</label>
+                <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" value="{{ lead.LinkedinUrl|default:'' }}">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" name="edit_lead">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+    {% comment %} <div class="col-md-4">
+      <div class="card p-0 shadow-sm rounded-4 border overflow-hidden">
+        <!-- Card Header with accent color -->
+        <div class="card-header bg-secondary-subtle bg-opacity-10 border-0 py-3">
+          <h6 class="text-dark fw-bold mb-0 d-flex align-items-center"><i class="bi bi-person-badge me-2 fs-5"></i> Lead
+            Information</h6>
+        </div>
+
+        <div class="card-body p-3">
+          <!-- Company Section -->
+          <div class="mb-4">
+            <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center"><i
+                class="bi bi-building me-2"></i> Company Details</h6>
+            <div class="ps-3">
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-buildings me-2"></i>Name:</span>
+                <span class="fw-medium">{{ lead.CompanyName }}</span>
+              </div>
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-globe me-2"></i>Website:</span>
+                {% if lead.CompanyWebsite %}
+                <a href="{{ lead.CompanyWebsite }}" target="_blank"
+                  class="text-decoration-none text-truncate">{{ lead.CompanyWebsite }}</a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Section -->
+          <div class="mb-4">
+            <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center"><i
+                class="bi bi-person-lines-fill me-2"></i> Contact Details</h6>
+            <div class="ps-3">
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-person me-2"></i>Name:</span>
+                <span class="fw-medium">{{ lead.PersonName }}</span>
+              </div>
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-briefcase me-2"></i>Title:</span>
+                <span>{{ lead.Desingnation }}</span>
+              </div>
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-envelope me-2"></i>Email:</span>
+                {% if lead.PersonEmailId %}
+                <a href="mailto:{{ lead.PersonEmailId }}" class="text-decoration-none">{{ lead.PersonEmailId }}</a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-telephone me-2"></i>Phone:</span>
+                <div>
+                  {% if lead.PersonContactNumber1 %}
+                  <div>{{ lead.PersonContactNumber1 }}</div>
+                  {% endif %}
+                  {% if lead.PersonContactNumber2 %}
+                  <div>{{ lead.PersonContactNumber2 }}</div>
+                  {% endif %}
+                  {% if lead.PersonContactNumber3 %}
+                  <div>{{ lead.PersonContactNumber3 }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-geo-alt me-2"></i>Location:</span>
+                <span>{{ lead.PersonCity }}</span>
+              </div>
+              <div class="d-flex">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-linkedin me-2"></i>LinkedIn:</span>
+                {% if lead.LinkedinUrl %}
+                <a href="{{ lead.LinkedinUrl }}" target="_blank" class="text-decoration-none text-truncate">View
+                  Profile</a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Source Section -->
+          <div class="mb-4">
+            <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center"><i
+                class="bi bi-sourceforge me-2"></i> Source Information</h6>
+            <div class="ps-3">
+              <div class="d-flex mb-2">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-building me-2"></i>Company:</span>
+                <span>{{ lead.SourceCompany }}</span>
+              </div>
+              <div class="d-flex">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-person me-2"></i>Person:</span>
+                <span>{{ lead.SourcePerson }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tags Section -->
+          <div>
+            <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center"><i
+                class="bi bi-tags me-2"></i> Classification</h6>
+            <div class="ps-3">
+              <div class="d-flex mb-2 align-items-center">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-bookmark me-2"></i>Topic:</span>
+                {% if lead.Topic %}
+                <span class="badge rounded-pill bg-gradient bg-dark bg--75 py-2 px-3">{{ lead.Topic }}</span>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+              <div class="d-flex align-items-center">
+                <span class="text-muted flex-shrink-0" style="width: 100px;"><i
+                    class="bi bi-megaphone me-2"></i>Campaign:</span>
+                {% if lead.Campaign %}
+                <span class="badge rounded-pill bg-gradient bg-success bg--75 py-2 px-3">{{ lead.Campaign }}</span>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> {% endcomment %}
+
+   <div class="col-md-4">
+  <div class="card p-0 shadow-sm rounded-4 border overflow-hidden">
+    <!-- Card Header with edit button -->
+    <div class="card-header bg-secondary-subtle bg-opacity-10 border-0 py-3 d-flex justify-content-between align-items-center">
+      <h6 class="text-dark fw-bold mb-0 d-flex align-items-center">
+        <i class="bi bi-building me-2 fs-5"></i> Company Profile
+      </h6>
+      {% if company %}
+      <a href="{% url 'core:edit_company_profile' pk=company.id %}?next={{ request.path }}" 
+         class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-pencil-square me-1"></i> Edit
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="card-body p-3">
+      {% if company %}
+      <!-- Basic Info Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-info-circle me-2"></i> Basic Information
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-building me-2"></i>Name:
+            </span>
+            <span class="fw-medium">{{ company.CompanyName }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-geo-alt me-2"></i>Location:
+            </span>
+            <span>
+              {% if company.City %}{{ company.City }}{% endif %}
+              {% if company.State %}, {{ company.State }}{% endif %}
+              {% if company.Country %}, {{ company.Country }}{% endif %}
+              {% if not company.City and not company.State and not company.Country %}-{% endif %}
+            </span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-globe me-2"></i>Website:
+            </span>
+            {% if company.CompanyWebsite %}
+            <a href="{{ company.CompanyWebsite }}" target="_blank" class="text-decoration-none">{{ company.CompanyWebsite }}</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-telephone me-2"></i> Contact Information
+        </h6>
+        <div class="ps-3">
+          {% if company.EmailId1 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email 1:
+            </span>
+            <a href="mailto:{{ company.EmailId1 }}" class="text-decoration-none">{{ company.EmailId1 }}</a>
+          </div>
+          {% endif %}
+          {% if company.EmailId2 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email 2:
+            </span>
+            <a href="mailto:{{ company.EmailId2 }}" class="text-decoration-none">{{ company.EmailId2 }}</a>
+          </div>
+          {% endif %}
+          {% if company.ContactNo1 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-phone me-2"></i>Phone 1:
+            </span>
+            <span>{{ company.ContactNo1 }}</span>
+          </div>
+          {% endif %}
+          {% if company.ContactNo2 %}
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-phone me-2"></i>Phone 2:
+            </span>
+            <span>{{ company.ContactNo2 }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Social Media Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-share me-2"></i> Social Media
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-linkedin me-2"></i>LinkedIn:
+            </span>
+            {% if company.LinkdinPageLink %}
+            <a href="{{ company.LinkdinPageLink }}" target="_blank" class="text-decoration-none text-truncate">View Page</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-facebook me-2"></i>Facebook:
+            </span>
+            {% if company.FacebookPageLink %}
+            <a href="{{ company.FacebookPageLink }}" target="_blank" class="text-decoration-none text-truncate">View Page</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-twitter me-2"></i>Twitter:
+            </span>
+            {% if company.TwitterPage %}
+            <a href="{{ company.TwitterPage }}" target="_blank" class="text-decoration-none text-truncate">View Page</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-instagram me-2"></i>Instagram:
+            </span>
+            {% if company.InstaPageLink %}
+            <a href="{{ company.InstaPageLink }}" target="_blank" class="text-decoration-none text-truncate">View Page</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Sectors Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-tags me-2"></i> Sectors
+        </h6>
+        <div class="ps-3">
+          {% if company.Sector.all %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for sector in company.Sector.all %}
+            <span class="badge rounded-pill bg-gradient bg-success bg--75 py-2 px-3">{{ sector.Sector }}</span>
+            {% endfor %}
+          </div>
+          {% else %}
+          <span class="text-muted">No sectors assigned</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Remap Button -->
+      <div class="border-top pt-3">
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="remap_company" value="1" class="btn btn-dark bg-gradient btn-sm w-100">
+            <i class="bi bi-arrow-repeat me-1"></i> Remap Company
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <!-- Company Search/Selection Form -->
+      <form method="get" class="mb-3">
+        <div class="input-group input-group-sm">
+          <input type="text" name="search" value="{{ search_query }}" placeholder="Search companies..." class="form-control" />
+          <button type="submit" class="btn btn-success"><i class="bi bi-search"></i></button>
+        </div>
+      </form>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="overflow-auto mb-3" style="max-height: 200px;">
+          {% if companies %}
+          {% for comp in companies %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="selected_company" id="company{{ comp.id }}" value="{{ comp.id }}" />
+            <label class="form-check-label small" for="company{{ comp.id }}">
+              <span class="fw-medium">{{ comp.CompanyName }}</span><br />
+              <span class="text-muted">
+                {% if comp.City %}{{ comp.City }}{% endif %}
+                {% if comp.Country %}, {{ comp.Country }}{% endif %}
+              </span>
+            </label>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="text-center text-muted py-3">
+            <i class="bi bi-building-x fs-4"></i>
+            <p class="mb-0">No companies found</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-dark btn-sm">
+            <i class="bi bi-check-circle me-1"></i> Select Company
+          </button>
+          <a href="{% url 'core:add_company_profile' %}?next={{ request.path }}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add New Company
+          </a>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+   <div class="col-md-4">
+  <div class="card p-0 shadow-sm rounded-4 border overflow-hidden">
+    <!-- Card Header with edit button -->
+    <div class="card-header bg-secondary-subtle bg-opacity-10 border-0 py-3 d-flex justify-content-between align-items-center">
+      <h6 class="text-dark fw-bold mb-0 d-flex align-items-center">
+        <i class="bi bi-person-badge me-2 fs-5"></i> Person Profile
+      </h6>
+      {% if person %}
+      <a href="{% url 'core:edit_person_profile' id=person.id %}?next={{ request.path }}" 
+         class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-pencil-square me-1"></i> Edit
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="card-body p-3">
+      {% if person %}
+      <!-- Basic Info Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-person-lines-fill me-2"></i> Basic Information
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-person me-2"></i>Name:
+            </span>
+            <span class="fw-medium">{{ person.PersonName }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-briefcase me-2"></i>Title:
+            </span>
+            <span>{{ person.Designation }}</span>
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-geo-alt me-2"></i>Location:
+            </span>
+            <span>
+              {% if person.City %}{{ person.City }}{% endif %}
+              {% if person.State %}, {{ person.State }}{% endif %}
+              {% if person.Country %}, {{ person.Country }}{% endif %}
+              {% if not person.City and not person.State and not person.Country %}-{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-telephone me-2"></i> Contact Information
+        </h6>
+        <div class="ps-3">
+          {% if person.EmailId1 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email 1:
+            </span>
+            <a href="mailto:{{ person.EmailId1 }}" class="text-decoration-none">{{ person.EmailId1 }}</a>
+          </div>
+          {% endif %}
+          {% if person.EmailId2 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-envelope me-2"></i>Email 2:
+            </span>
+            <a href="mailto:{{ person.EmailId2 }}" class="text-decoration-none">{{ person.EmailId2 }}</a>
+          </div>
+          {% endif %}
+          {% if person.ContactNo1 %}
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-phone me-2"></i>Phone 1:
+            </span>
+            <span>{{ person.ContactNo1 }}</span>
+          </div>
+          {% endif %}
+          {% if person.ContactNo2 %}
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-phone me-2"></i>Phone 2:
+            </span>
+            <span>{{ person.ContactNo2 }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Social Media Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-share me-2"></i> Social Media
+        </h6>
+        <div class="ps-3">
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-linkedin me-2"></i>LinkedIn:
+            </span>
+            {% if person.LinkdinProfileLink %}
+            <a href="{{ person.LinkdinProfileLink }}" target="_blank" class="text-decoration-none text-truncate">View Profile</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-facebook me-2"></i>Facebook:
+            </span>
+            {% if person.FacebookProfileLink %}
+            <a href="{{ person.FacebookProfileLink }}" target="_blank" class="text-decoration-none text-truncate">View Profile</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex mb-2">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-twitter me-2"></i>Twitter:
+            </span>
+            {% if person.TwitterHandle %}
+            <a href="{{ person.TwitterHandle }}" target="_blank" class="text-decoration-none text-truncate">View Profile</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+          <div class="d-flex">
+            <span class="text-muted flex-shrink-0" style="width: 100px;">
+              <i class="bi bi-instagram me-2"></i>Instagram:
+            </span>
+            {% if person.InstaProfileLink %}
+            <a href="{{ person.InstaProfileLink }}" target="_blank" class="text-decoration-none text-truncate">View Profile</a>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Sectors Section -->
+      <div class="mb-4">
+        <h6 class="text-uppercase small fw-bold text-muted mb-3 d-flex align-items-center">
+          <i class="bi bi-tags me-2"></i> Sectors
+        </h6>
+        <div class="ps-3">
+          {% if person.Sector.all %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for sector in person.Sector.all %}
+            <span class="badge rounded-pill bg-gradient bg-success bg--75 py-2 px-3">{{ sector.Sector }}</span>
+            {% endfor %}
+          </div>
+          {% else %}
+          <span class="text-muted">No sectors assigned</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Remap Button -->
+      <div class="border-top pt-3">
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="remap_person" value="1" class="btn btn-dark bg-gradient btn-sm w-100">
+            <i class="bi bi-arrow-repeat me-1"></i> Remap Person
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <!-- Person Search/Selection Form -->
+      <form method="get" class="mb-3">
+        <div class="input-group input-group-sm">
+          <input type="text" name="person_search" value="{{ person_search_query }}" placeholder="Search persons..." class="form-control" />
+          <button type="submit" class="btn btn-success"><i class="bi bi-search"></i></button>
+        </div>
+      </form>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="overflow-auto mb-3" style="max-height: 200px;">
+          {% if persons %}
+          {% for per in persons %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="selected_person" id="person{{ per.id }}" value="{{ per.id }}" />
+            <label class="form-check-label small" for="person{{ per.id }}">
+              <span class="fw-medium">{{ per.PersonName }}</span><br />
+              <span class="text-muted">
+                {% if per.Designation %}{{ per.Designation }} • {% endif %}
+                {{ per.EmailId1|default:"" }}
+              </span>
+            </label>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="text-center text-muted py-3">
+            <i class="bi bi-person-x fs-4"></i>
+            <p class="mb-0">No persons found</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-dark btn-sm">
+            <i class="bi bi-check-circle me-1"></i> Select Person
+          </button>
+          <a href="{% url 'core:add_person_profile' %}?next={{ request.path }}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add New Person
+          </a>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+    <hr class="text-success my-3" />
+    <div class="container d-flex justify-content-end align-content-end">
+      <a href="{% url 'core:lead_data_list' %}" class="btn btn-dark btn-sm float-end" role="button">Back to List</a>
+    </div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+
+{% endblock %}

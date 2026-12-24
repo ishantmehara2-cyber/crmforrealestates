@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Alpha Data List
+{% endblock %}
+{% block page_title %}
+Alpha Data List
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Alpha Data List</h1>
+
+    <!-- Filters Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
+            <button class="btn btn-sm btn-link" type="button" data-toggle="collapse" data-target="#filterCollapse"
+                aria-expanded="true" aria-controls="filterCollapse">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+        <div class="card-body collapse show" id="filterCollapse">
+            <form method="get" id="filterForm">
+                <!-- Search and Basic Filters Row -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="search" class="small font-weight-bold">Quick Search</label>
+                            <input type="text" class="form-control form-control-sm" id="search" name="search"
+                                placeholder="Company, Person, Email..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="topic" class="small font-weight-bold">Topic</label>
+                            <select class="form-control form-control-sm" id="topic" name="topic">
+                                <option value="">All Topics</option>
+                                {% for topic in topics %}
+                                <option value="{{ topic.id }}"
+                                    {% if selected_topic == topic.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ topic.TopicTitle }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="campaign" class="small font-weight-bold">Campaign</label>
+                            <select class="form-control form-control-sm" id="campaign" name="campaign">
+                                <option value="">All Campaigns</option>
+                                {% for campaign in campaigns %}
+                                <option value="{{ campaign.id }}"
+                                    {% if selected_campaign == campaign.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ campaign.CampaignTitle }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="designation" class="small font-weight-bold">Designation</label>
+                            <select class="form-control form-control-sm" id="designation" name="designation">
+                                <option value="">All Designations</option>
+                                {% for designation in designations %}
+                                <option value="{{ designation }}"
+                                    {% if selected_designation == designation %}selected{% endif %}>
+                                    {{ designation }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Filters Row -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="city" class="small font-weight-bold">City</label>
+                            <select class="form-control form-control-sm" id="city" name="city">
+                                <option value="">All Cities</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>
+                                    {{ city }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="state" class="small font-weight-bold">State</label>
+                            <select class="form-control form-control-sm" id="state" name="state">
+                                <option value="">All States</option>
+                                {% for state in states %}
+                                <option value="{{ state }}" {% if selected_state == state %}selected{% endif %}>
+                                    {{ state }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="country" class="small font-weight-bold">Country</label>
+                            <select class="form-control form-control-sm" id="country" name="country">
+                                <option value="">All Countries</option>
+                                {% for country in countries %}
+                                <option value="{{ country }}" {% if selected_country == country %}selected{% endif %}>
+                                    {{ country }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="sector" class="small font-weight-bold">Sector</label>
+                            <select class="form-control form-control-sm" id="sector" name="sector">
+                                <option value="">All Sectors</option>
+                                {% for sector in sectors %}
+                                <option value="{{ sector }}" {% if selected_sector == sector %}selected{% endif %}>
+                                    {{ sector|truncatewords:3 }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons Row -->
+                <div class="row">
+                    <div class="col-md-12 d-flex justify-content-between align-items-center">
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'core:alphadatalist' %}" class="btn btn-secondary btn-sm ml-2">
+                                <i class="fas fa-times"></i> Clear All
+                            </a>
+                        </div>
+                        <div class="text-right">
+                            <span class="badge badge-info" id="activeFiltersCount">
+                                {% with count=request.GET|length %}
+                                {% if count > 0 %}{{ count }} active filter(s){% endif %}
+                                {% endwith %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .form-group {
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header .btn-link {
+            color: #6e707e;
+            text-decoration: none;
+        }
+
+        .card-header .btn-link:hover {
+            color: #4e73df;
+        }
+
+        #activeFiltersCount {
+            font-size: 0.75rem;
+        }
+
+        select.form-control-sm {
+            height: calc(1.8125rem + 2px);
+        }
+    </style>
+
+    <script>
+        // Count active filters
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('filterForm');
+            const countElement = document.getElementById('activeFiltersCount');
+
+            function countActiveFilters() {
+                const formData = new FormData(form);
+                let count = 0;
+                for (let [key, value] of formData.entries()) {
+                    if (value && key !== 'page') {
+                        count++;
+                    }
+                }
+                countElement.textContent = count > 0 ? `${count} active filter(s)` : '';
+            }
+            // Initial count
+            countActiveFilters();
+            // Update count on form change
+            form.addEventListener('change', countActiveFilters);
+            form.addEventListener('input', countActiveFilters);
+        });
+    </script>
+
+    <!-- Data Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Alpha Data Records</h6>
+            <a href="#" class="btn btn-success btn-sm">
+                <i class="fas fa-plus fa-sm"></i> Add New
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Person</th>
+                            <th>Designation</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>State</th>
+                            <th>Country</th>
+                            <th>Sectors</th>
+                            <th>Topic</th>
+                            <th>Campaign</th>
+                            <th>Chamber</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in page_obj %}
+                        <tr>
+                            <td>
+                                {% if record.CompanyName %}
+                                {{ record.CompanyName }}
+                                {% if record.CompanyWebsite %}
+                                <br><small class="text-muted">{{ record.CompanyWebsite }}</small>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ record.PersonName|default:"Not specified" }}
+                                {% if record.LinkedinUrl %}
+                                <br><a href="{{ record.LinkedinUrl }}" target="_blank"
+                                    class="text-primary"><small>LinkedIn</small></a>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.Desingnation|default:"Not specified" }}</td>
+                            <td>
+                                {% if record.PersonEmailId %}
+                                <a href="mailto:{{ record.PersonEmailId }}">{{ record.PersonEmailId }}</a>
+                                {% if record.PersonEmailId2 %}
+                                <br><a href="mailto:{{ record.PersonEmailId2 }}">{{ record.PersonEmailId2 }}</a>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if record.PersonContactNumber1 %}
+                                {{ record.PersonContactNumber1 }}
+                                {% if record.PersonContactNumber2 %}
+                                <br>{{ record.PersonContactNumber2 }}
+                                {% endif %}
+                                {% if record.PersonContactNumber3 %}
+                                <br>{{ record.PersonContactNumber3 }}
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.PersonCity|default:"Not specified" }}</td>
+                            <td>{{ record.State|default:"Not specified" }}</td>
+                            <td>{{ record.Country|default:"Not specified" }}</td>
+                            <td>
+                                {% if record.Sectors %}
+                                {{ record.Sectors|truncatewords:5 }}
+                                {% else %}
+                                <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.Topic.TopicTitle|default:"Not specified" }}</td>
+                            <td>{{ record.Campaign.CampaignTitle|default:"Not specified" }}</td>
+                            <td>{{ record.Chamber.Name|default:"Not specified" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="12" class="text-center">No records found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                            aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link"
+                            href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                            aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table td {
+        vertical-align: middle;
+    }
+
+    .table th {
+        white-space: nowrap;
+    }
+
+    .form-group {
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+
+    select.form-control {
+        min-width: 120px;
+    }
+</style>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

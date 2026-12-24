@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Raw Data Files
+{% endblock %}
+{% block page_title %}
+
+{% endblock %}
+{% block app_css_files %}
+{% endblock %}
+{% block app_js_files %}
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-4">
+  <div class="text-center mb-3 border-bottom">
+    <h6 class="text-dark fw-bolder mb-1 lh-1">Uploaded Raw Data Files</h6>
+  </div>
+  <a href="{% url 'raw:utilityfileupload_add' %}" class="btn btn-dark bg-gradient btn-sm">Add New Upload</a>
+
+  <!-- Table -->
+  <div class="table-responsive mt-3">
+    <table id="upload-table" class="table table-bordered table-striped table-hover mt-3 nowrap w-100">
+      <thead>
+        <tr>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-hash me-1"></i> ID
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-file-earmark-text me-1"></i> File Name
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-database-fill me-1"></i> Raw Data Source
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-info-circle-fill me-1"></i> Details
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-person-fill me-1"></i> Uploaded By
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-clock-fill me-1"></i> Uploaded TS
+          </th>
+          <th class="bg-dark bg-gradient text-white text-center">
+            <i class="bi bi-gear-fill me-1"></i> Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+        <tr>
+          <td class="text-center">{{ file.id }}</td>
+          <td>
+            <a href="{{ file.FileName.url }}">{{ file.FileName.name }}</a>
+          </td>
+          <td>{{ file.RawDataSource }}</td>
+          <td>{{ file.RowDataSourceDetails }}</td>
+          <td>{{ file.UploadedBy }}</td>
+          <td>{{ file.UploadedTS }}</td>
+          <td class="text-center">
+            <a href="{% url 'raw:utilityfileupload_view' file.id %}" class="btn btn-sm btn-outline-dark">
+              <i class="bi bi-eye-fill"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center">No uploads found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="container-fluid mt-4 d-flex justify-content-end">
+      <a href="{% url 'raw:rawdata_list' %}" class="btn bg-gradient btn-dark btn-sm">
+        Export to AlphaData
+      </a>
+
+    </div>
+  </div>
+
+  <script>
+    $(document).ready(function() {
+      $('#upload-table').DataTable({
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [5, 10, 25, 50, 100],
+        ordering: true
+      })
+    })
+  </script>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+
+{% endblock %}

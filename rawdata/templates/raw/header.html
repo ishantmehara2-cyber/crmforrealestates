@@ -1,0 +1,186 @@
+<nav class="navbar navbar-expand-md navbar-dark bg-primary bg-gradient shadow d-print-none p-0">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'core:home' %}"> CRM</a>
+
+    <button class="navbar-toggler small" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon small"></span></button>
+
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav me-auto mb-1 mb-md-0">
+        {% comment %} <li class="nav-item">
+          <a class="nav-link text-light" aria-current="page" href="{% url 'core:home' %}">Home</a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Master</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:role_list' %}">Role Module</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:user_list' %}">User Module</a>
+            </li>
+            <div class="dropdown-divider"></div>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:topic' %}">Topic</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:datasource' %}">Data Source</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:campaign-list' %}">Campaign</a>
+            </li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Utilities</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">Facebook & Instagram</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">Google Forms</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">LinkedIn</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">WhatsApp</a>
+            </li>
+
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">Website</a>
+            </li>
+            <div class="dropdown-divider"></div>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:direct_enquiry_list' %}">Direct Enquiry</a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Plan</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:alpha_data_filter' %}">Assign Alpha Data</a>
+            </li>
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:reassign_alphadata' %}">Reassign Alpha Data</a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Monitor</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item py-0" href="{% url 'core:my_assignments' %}">My Assignment</a>
+            </li>
+          </ul>
+        </li> {% endcomment %}
+
+        {% if request.session.user_role and request.session.user_permissions %}
+          {% if request.session.user_permissions.CanAccessCore %}
+            <li class="nav-item">
+              <a class="nav-link text-light" href="{% url 'core:home' %}">Home</a>
+            </li>
+          {% endif %}
+
+          {% if request.session.user_permissions.CanAccessMaster %}
+            <li class="nav-item dropdown">
+              <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Master</a>
+              <ul class="dropdown-menu">
+                {% if request.session.user_permissions.CanAccessRoleModule %}
+                  <li>
+                    <a class="dropdown-item py-0" href="{% url 'core:role_list' %}">Role Module</a>
+                  </li>
+                {% endif %}
+                {% if request.session.user_permissions.CanAccessUserModule %}
+                  <li>
+                    <a class="dropdown-item py-0" href="{% url 'core:user_list' %}">User Module</a>
+                  </li>
+                {% endif %}
+                <div class="dropdown-divider"></div>
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:topic' %}">Topic</a>
+                </li>
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:datasource' %}">Data Source</a>
+                </li>
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:campaign-list' %}">Campaign</a>
+                </li>
+              </ul>
+            </li>
+          {% endif %}
+          <li class="nav-item dropdown">
+            <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Utilities</a>
+            <ul class="dropdown-menu">
+              {% if request.session.user_permissions.CanAccessAssignment %}
+      <li>
+  <a class="dropdown-item py-0" href="{% url 'core:import_file_list' %}">Upload Leads</a>
+</li>
+<li>
+  <a class="dropdown-item py-0" href="{% url 'raw:utilityfileupload_list' %}">Upload Raw Data</a>
+</li>
+
+
+              {% endif %}
+               {% comment %} <div class="dropdown-divider"></div> {% endcomment %}
+              {% if request.session.user_permissions.CanAccessMonitor %}
+               
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:direct_enquiry_list' %}">Direct Enquiry</a>
+                </li>
+              {% endif %}
+            </ul>
+          </li>
+          {% if request.session.user_permissions.CanAccessAssignment %}
+            <li class="nav-item dropdown">
+              <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Plan</a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:alpha_data_filter' %}">Assign Alpha Data</a>
+                </li>
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:reassign_alphadata' %}">Reassign Alpha Data</a>
+                </li>
+              </ul>
+            </li>
+          {% endif %}
+
+          {% if request.session.user_permissions.CanAccessMonitor %}
+            <li class="nav-item dropdown">
+              <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Monitor</a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item py-0" href="{% url 'core:my_assignments' %}">My Assignment</a>
+                </li>
+              </ul>
+            </li>
+          {% endif %}
+        {% endif %}
+      </ul>
+
+      <div class="d-flex">
+        <ul class="navbar-nav me-auto mb-1 mb-md-0">
+          <li class="nav-item dropdown me-auto mb-1 mb-md-0">
+            <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Welcome, {{ user.UserName }}</a>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item py-0" href="#">My Profile</a>
+              </li>
+              <li>
+                <a class="dropdown-item py-0" href="#">Reset Password</a>
+              </li>
+              <li>
+                <a class="dropdown-item py-0" href="{% url 'core:logout_view' %}">Logout</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+ <div class="container-fluid text-center bg-success">
+        Logged in as: {{ user.Designation }}
+    </div>

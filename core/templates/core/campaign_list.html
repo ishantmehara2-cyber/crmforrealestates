@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}{% endblock %}
+{% block page_title %}Campaign{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">Campaign</h6>
+      </div>
+
+      <div class="clearfix mb-2 d-print-none">
+        <a href="{% url 'core:campaign-add' %}" class="btn btn-dark bg-gradient btn-sm" role="button"> <i
+            class="bi bi-plus"></i> </a>
+      </div>
+
+      <div class="table-responsive-lg my-3">
+        <table class="table table-sm table-striped compact small" id="listTable">
+          <thead>
+            <tr>
+              <th class="bg-dark bg-gradient text-white text-center fst-normal px-3">Id</th>
+              <th class="bg-dark bg-gradient text-white"><i class="bi bi-tag-fill me-1"></i> Topic</th>
+              <th class="bg-dark bg-gradient text-white"><i class="bi-file-text-fill me-1"></i> Title</th>
+              <th class="bg-dark bg-gradient text-white"><i class="bi bi-calendar-event-fill me-1"></i> From</th>
+              <th class="bg-dark bg-gradient text-white"><i class="bi bi-calendar2-check-fill me-1"></i> To</th>
+              <th class="bg-dark bg-gradient text-white"><i class="bi bi-chat-left-text-fill me-1"></i> Remark</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-check-circle-fill me-1"></i> Status
+              </th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-gear-fill me-1"></i> Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for campaign in campaigns %}
+            <tr>
+              <td class="text-center">{{ forloop.counter }}</td>
+              <td>{{ campaign.Topic }}</td>
+              <td>{{ campaign.CampaignTitle }}</td>
+              <td>{{ campaign.FromDate }}</td>
+              <td>{{ campaign.ToDate }}</td>
+              <td>{{ campaign.Remark }}</td>
+              <td class="text-center">
+                <span class="badge rounded-pill 
+              {% if campaign.IsActive %}text-bg-success
+              {% else %}text-bg-warning
+              {% endif %}">
+                  {% if campaign.IsActive %}
+                  <i class="bi bi-check-circle-fill me-1"></i> Active
+                  {% else %}
+                  <i class="bi bi-exclamation-circle-fill me-1"></i> Inactive
+                  {% endif %}
+                </span>
+              </td>
+              <td class="text-center">
+                <a class="btn btn-outline-dark btn-sm" href="{% url 'core:campaign-edit' campaign.Id %}" title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+    <div class="col-md-2"></div>
+  </div>
+</div>
+<script>
+  $(document).ready(function() {
+    $('#listTable').DataTable({
+      pageLength: 10,
+      responsive: true,
+      ordering: true,
+      columnDefs: [{
+          orderable: false,
+          targets: -1
+        } // Disable ordering on "Action" column
+      ]
+    });
+  });
+</script>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

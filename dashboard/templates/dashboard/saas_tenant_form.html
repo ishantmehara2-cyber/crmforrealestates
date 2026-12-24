@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block app_title %}Super Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-building-add me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <h6 class="text-primary fw-bold mb-3"><i class="bi bi-building me-1"></i> Organization Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Company Name *</label>
+                                {{ form.company_name }}
+                                {{ form.company_name.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Subdomain Slug</label>
+                                {{ form.subdomain }}
+                                <small class="text-muted">e.g. 'apex' (auto-slugified if blank)</small>
+                                {{ form.subdomain.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Website</label>
+                                {{ form.website }}
+                                {{ form.website.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Sector</label>
+                                {{ form.sector }}
+                                {{ form.sector.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Contact Number</label>
+                                {{ form.contact_no }}
+                                {{ form.contact_no.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Company Email</label>
+                                {{ form.company_email }}
+                                {{ form.company_email.errors }}
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold">Address</label>
+                                {{ form.address }}
+                                {{ form.address.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Company Logo</label>
+                                {{ form.logo }}
+                                {{ form.logo.errors }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="text-primary fw-bold mb-3"><i class="bi bi-person-badge me-1"></i> Initial Tenant Administrator</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Administrator Name *</label>
+                                {{ form.admin_name }}
+                                {{ form.admin_name.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Administrator Email *</label>
+                                {{ form.admin_email }}
+                                {{ form.admin_email.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mobile Number</label>
+                                {{ form.admin_mobile }}
+                                {{ form.admin_mobile.errors }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Secure Password *</label>
+                                {{ form.admin_password }}
+                                {{ form.admin_password.errors }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'dashboard:superadmin_dashboard' %}" class="btn btn-secondary btn-sm">Cancel</a>
+                            <button type="submit" class="btn btn-primary btn-sm px-4">
+                                <i class="bi bi-check-circle me-1"></i> Provision SaaS Tenant
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

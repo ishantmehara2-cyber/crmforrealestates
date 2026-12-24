@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %} — Fine Properties{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,340;0,9..144,450;0,9..144,560;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#151311;
+    --gold:#C7A15A;
+    --gold-deep:#9C7B3E;
+    --cream:#F7F4EE;
+    --paper:#FCFAF6;
+    --stone-mid:#B9AE9A;
+    --ink-soft:#726A5C;
+    --line:rgba(21,19,17,0.10);
+    --line-on-dark:rgba(247,244,238,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  h1,h2,h3,.serif{font-family:'Fraunces',serif;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 40px;}
+  @media(max-width:640px){.wrap{padding:0 22px;}}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+
+  .eyebrow{display:flex;align-items:center;gap:11px;font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin-bottom:20px;}
+  .eyebrow::before{content:'';width:30px;height:1px;background:var(--gold-deep);}
+  .eyebrow.on-dark{color:var(--gold);}
+  .eyebrow.on-dark::before{background:var(--gold);}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:15px 30px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s ease;white-space:nowrap;border:1px solid currentColor;background:none;font-family:'Inter',sans-serif;}
+  .btn-sm{padding:11px 22px;font-size:12px;}
+  .btn-gold{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+  .btn-gold:hover{background:transparent;color:var(--ink);border-color:var(--gold-deep);}
+  .btn-line-dark{background:transparent;color:var(--paper);border-color:rgba(247,244,238,0.5);}
+  .btn-line-dark:hover{background:var(--paper);color:var(--ink);}
+  .btn-line-light{background:transparent;color:var(--ink);border-color:var(--ink);}
+  .btn-line-light:hover{background:var(--ink);color:var(--paper);}
+
+  /* ---------- Header ---------- */
+  header{background-color:rgba(21,19,17,0.92);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:28px 40px;transition:all .4s ease;}
+  header.scrolled{padding:16px 40px;background:rgba(21,19,17,0.96);backdrop-filter:blur(10px);}
+  .logo{display:flex;align-items:center;gap:11px;font-family:'Fraunces',serif;font-weight:450;font-size:22px;letter-spacing:.3px;color:var(--paper);}
+  .logo .mark path{stroke:var(--gold);}
+  .logo .mark{width:24px;height:24px;}
+  nav{display:flex;gap:38px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;}
+  nav a{color:var(--paper);opacity:.78;transition:opacity .2s;font-weight:500;}
+  nav a:hover, nav a.current{opacity:1;}
+  .nav-cta{display:flex;align-items:center;gap:16px;}
+  @media(max-width:940px){nav{display:none;} .nav-cta .btn{padding:12px 20px;}}
+
+  /* ---------- Generic page banner (non-home pages) ---------- */
+  .page-banner{position:relative;padding:200px 0 90px;background:var(--ink);color:var(--paper);overflow:hidden;}
+  .page-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 20%, rgba(199,161,90,0.14), transparent 60%);}
+  .page-banner .wrap{position:relative;z-index:1;}
+  .page-banner h1{font-size:clamp(32px,5vw,54px);font-weight:400;line-height:1.14;}
+  .page-banner h1 em{font-style:italic;color:var(--gold);}
+  .breadcrumb-trail{display:flex;gap:8px;align-items:center;font-size:12.5px;color:rgba(247,244,238,0.55);margin-top:16px;letter-spacing:.3px;}
+  .breadcrumb-trail a{color:rgba(247,244,238,0.8);}
+  .breadcrumb-trail a:hover{color:var(--gold);}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--ink);color:rgba(247,244,238,0.65);padding:80px 0 34px;}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;padding-bottom:60px;border-bottom:1px solid var(--line-on-dark);}
+  @media(max-width:800px){.foot-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:520px){.foot-grid{grid-template-columns:1fr;}}
+  .foot-logo{font-family:'Fraunces',serif;font-size:24px;color:var(--paper);margin-bottom:18px;}
+  .foot-logo em{font-style:italic;color:var(--gold);}
+  .foot-grid p{font-size:14px;line-height:1.75;max-width:280px;}
+  .foot-col h5{color:var(--paper);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;font-weight:600;}
+  .foot-col a{display:block;font-size:14px;margin-bottom:13px;color:rgba(247,244,238,0.65);transition:color .2s;}
+  .foot-col a:hover{color:var(--gold);}
+  .foot-bottom{display:flex;justify-content:space-between;padding-top:30px;font-size:12px;color:rgba(247,244,238,0.4);flex-wrap:wrap;gap:12px;}
+  .rera-note{font-size:11.5px;color:rgba(247,244,238,0.32);max-width:920px;margin-top:20px;line-height:1.7;}
+
+  .sticky-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:99;background:var(--ink);padding:14px 22px;gap:12px;}
+  @media(max-width:700px){.sticky-bar{display:flex;}body{padding-bottom:68px;}}
+  .sticky-bar a{flex:1;text-align:center;padding:13px;font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;}
+  .sticky-bar .call{background:var(--gold);color:var(--ink);}
+  .sticky-bar .wa{background:transparent;color:var(--paper);border:1px solid var(--line-on-dark);}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  {% block extra_css %}{% endblock %}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header id="siteHeader">
+  <a href="{% url 'core:portal_home' %}" class="logo">
+    {% if logo %}
+    <img src="{{ logo.url }}" alt="{{ tenant_name }}" style="max-height: 28px; max-width: 28px; margin-right: 6px;">
+    {% else %}
+    <svg class="mark" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13 2L4 22H22L13 2Z" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M13 9L8.5 22H17.5L13 9Z" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+    {% endif %}
+    {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}
+  </a>
+  <nav>
+    <a href="{% url 'core:portal_home' %}#about">About</a>
+    <a href="{% url 'core:portal_home' %}#collections">Collections</a>
+    <a href="{% url 'core:public_property_list' %}" {% block nav_properties_class %}{% endblock %}>Properties</a>
+    <a href="{% url 'core:portal_home' %}#contact">Contact</a>
+  </nav>
+  <div class="nav-cta">
+    <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}" class="btn btn-gold">Enquire Now</a>
+  </div>
+</header>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}</div>
+        <p>An authorised real estate marketing partner. RERA-registered advertiser.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Explore</h5>
+        <a href="{% url 'core:public_property_list' %}?category=residential">Residences</a>
+        <a href="{% url 'core:public_property_list' %}?category=land">Plots &amp; Villas</a>
+        <a href="{% url 'core:public_property_list' %}?category=commercial">Commercial</a>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <a href="{% url 'core:portal_home' %}#about">About Us</a>
+        <a href="{% url 'core:portal_home' %}#contact">Contact</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contact</h5>
+        <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}">{% if contact_phone %}{{ contact_phone }}{% else %}+91 90826 41411{% endif %}</a>
+        <a href="mailto:{% if contact_email %}{{ contact_email }}{% else %}hello@{{ tenant_name|slugify }}.com{% endif %}">{% if contact_email %}{{ contact_email }}{% else %}{{ tenant_name|default:"trimurtiestate.com" }}{% endif %}</a>
+        <a href="#">{% if address %}{{ address }}{% else %}Navi Mumbai{% endif %}</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}. All rights reserved.</span>
+      
+    </div>
+    <p class="rera-note">Site and CRM is Developed & Managed By <a href="https://ainextech.in" target="_blank">AINextTech LLP</a> </p>
+    <!--<p class="rera-note">This is a design prototype. Real estate marketing in India is governed by the RERA Act, 2016.</p>
+  -->
+  </div>
+</footer>
+
+<div class="sticky-bar">
+  {% block sticky_cta %}
+    <a href="tel:+919082641411" class="call">Call Now</a>
+    <a href="https://wa.me/919082641411" class="wa">WhatsApp</a>
+  {% endblock %}
+</div>
+
+<script>
+window.addEventListener('scroll', ()=>{
+  document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 60);
+});
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

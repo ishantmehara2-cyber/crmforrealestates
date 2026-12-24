@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block page_title %}Upload Preview{% endblock %}
+
+{% block page_content %}
+<div class="container mt-4">
+
+    <!-- VALID RECORDS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+            Valid Records ({{ valid_rows|length }})
+        </div>
+        <div class="card-body">
+
+            {% if valid_rows %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Tenant</th>
+                                <th>Tenant Mobile</th>
+                                <th>Owner</th>
+                                <th>Owner Mobile</th>
+                                <th>Start Date</th>
+                                <th>Total Months</th>
+                                <th>Agent Mobile</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in valid_rows %}
+                            <tr>
+                                <td>{{ row.manual_property_name }}</td>
+                                <td>{{ row.tenant_name }}</td>
+                                <td>{{ row.tenant_mobile }}</td>
+                                <td>{{ row.owner_name }}</td>
+                                <td>{{ row.owner_mobile }}</td>
+                                <td>{{ row.start_date }}</td>
+                                <td>{{ row.total_months }}</td>
+                                <td>{{ row.agent_mobile }}</td>
+                                <td>{{ row.remarks }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <a href="{% url 'rental_bulk_confirm' %}" 
+                   class="btn btn-success">
+                   Confirm & Save
+                </a>
+            {% else %}
+                <p>No valid rows found.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- INVALID RECORDS -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+            Invalid Records ({{ invalid_rows|length }})
+        </div>
+        <div class="card-body">
+
+            {% for row in invalid_rows %}
+                <div class="mb-3">
+                    <strong>Row {{ row.row }}</strong>
+                    <ul class="mb-1">
+                        {% for error in row.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% empty %}
+                <p>No errors 🎉</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

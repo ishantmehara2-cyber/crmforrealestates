@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}
+{% block page_title %}Data Source{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container mt-4">
+  <h2 class="text-dark mb-3">Assignment History</h2>
+
+  <div class="container mt-4">
+    <h3 class="text-dark mb-4"></h3>
+
+    <div class="card mb-3 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title text-dark">Assignment Details</h5>
+        <div class="table-responsive-lg mb-3">
+          <table class="table table-sm table-striped rounded-3 border compact small">
+
+            <thead class="table-dark ">
+              <tr>
+                {% comment %} <th class="bg-dark bg-gradient text-white text-center">Assignment Details</th>
+                {% endcomment %}
+
+                <th class="bg-dark bg-gradient text-white text-center">Alpha Data</th>
+                <th class="bg-dark bg-gradient text-white text-center">Assigned To</th>
+                <th class="bg-dark bg-gradient text-white text-center">Assigned By</th>
+                <th class="bg-dark bg-gradient text-white text-center">Remark</th>
+              </tr>
+
+            </thead>
+            <tbody class="text-center">
+              <tr>
+
+                <td>{{ assignment.alpha_data }}</td>
+                <td>{{ assignment.assign_to.UserName }}</td>
+
+                <td>{{ assignment.assign_by.UserName }}</td>
+
+                <td>{{ assignment.remark|default:"—" }}</td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+    <div class="container mt-4">
+      <div class="card">
+        <div class="card-header bg-dark text-light">
+          <h5 class="mb-0">Latest History</h5>
+        </div>
+        <div class="card-body">
+          {% if latest_history %}
+          <div class="d-flex flex-column">
+            <p class="mb-2">{{ latest_history.History }}</p>
+            <small class="text-muted align-self-end">
+              <i class="far fa-clock me-1"></i>
+              {{ latest_history.created_at|date:"Y-m-d H:i" }}
+            </small>
+          </div>
+          {% else %}
+          <div class="text-center py-3">
+            <i class="far fa-folder-open fa-2x text-muted mb-2"></i>
+            <p class="text-muted mb-0">No history available</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <a href="{% url 'core:assign_alpha_data_list' %}" class="btn btn-dark mt-3  btn-sm">Back to Assign
+      List</a>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

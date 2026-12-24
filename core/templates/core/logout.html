@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Logged Out | Real Estate CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% load static %}
+<link rel="icon" href="{% static 'assets/brand/favicon.ico' %}">
+<link href="{% static 'bootstrap-5-3-6/dist/custom-css/custom_bootstrap.css' %}" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(135deg,#0d6efd,#212529);
+    min-height:100vh;
+}
+.auth-card{
+    max-width:420px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+.auth-header{
+    background:#0d6efd;
+    color:#fff;
+    padding:18px;
+    border-radius:12px 12px 0 0;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="container d-flex justify-content-center align-items-center vh-100">
+<div class="card auth-card w-100">
+    <div class="auth-header">
+        <h5 class="mb-0">Real Estate CRM</h5>
+        <small>Session Ended</small>
+    </div>
+
+    <div class="card-body text-center">
+        <p class="text-muted">You have been successfully logged out.</p>
+        <a href="{% url 'core:login' %}" class="btn btn-primary btn-sm px-4">Back to Login</a>
+    </div>
+</div>
+</div>
+</body>
+</html>

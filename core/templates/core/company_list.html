@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Core
+{% endblock %}
+{% block page_title %}
+Company List
+{% endblock %}
+{% block app_css_files %}
+
+{% endblock %}
+{% block app_js_files %}
+
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row">
+    <div class="col-md-10 offset-md-1">
+      <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fw-bolder mb-1 fs-3 lh-1">Company/Person List</h6>
+      </div>
+
+      <div class="clearfix mb-2 d-print-none">
+        <a href="{% url 'core:company_list' %}" class="btn btn-dark bg-gradient btn-sm" role="button">Add New
+          Company/Person</a>
+        <a href="{% url 'core:person_list' %}" class="btn btn-dark bg-gradient btn-sm" role="button">Person List Add</a>
+
+      </div>
+
+      <div class="container mt-4">
+
+        <div class="table-responsive-xl text-nowrap mb-3">
+          <table class="table table-sm table-striped compact small table-bordered table-hover">
+            <thead class="bg-dark bg-gradient text-white">
+              <tr>
+
+              <tr>
+                <th class="bg-dark bg-gradient text-white text-center">Id</th>
+                <th class="bg-dark bg-gradient text-white">Company/Person Name</th>
+				<th class="bg-dark bg-gradient text-white">Contact No</th>
+                <th class="bg-dark bg-gradient text-white">City</th>
+                <th class="bg-dark bg-gradient text-white">State</th>
+                <th class="bg-dark bg-gradient text-white">Country</th>
+                <th class="bg-dark bg-gradient text-white">Sectors</th>
+                <th class="bg-dark bg-gradient text-white text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for company in companies %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ company.CompanyName }}</td>
+				<td>{{ company.CompanyContactNo }}</td>
+				
+                <td>{{ company.City }}</td>
+                <td>{{ company.State }}</td>
+                <td>{{ company.Country }}</td>
+                <td>
+                  {% for sector in company.Sector.all %}
+                  <span class="badge bg-success">{{ sector.Sector }}</span>
+                  {% endfor %}
+                </td>
+                <td>
+                  <a href="{% url 'core:edit_company_profile' company.id %}"
+                    class="btn btn-sm btn-outline-dark py-0">Edit</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7">No companies found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="col-md-2"></div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}

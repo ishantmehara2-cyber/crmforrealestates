@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Core
+{% endblock %}
+{% block page_title %}
+Topic - {{ CRUD }}
+{% endblock %}
+{% block app_css_files %}
+
+{% endblock %}
+{% block app_js_files %}
+
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-3">
+  <div class="row g-1">
+    <div class="col-md-4 p-3">
+      {% if existing_rows %}
+      <div class="container border rounded p-3">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">Imported Records (AlphaData)</h6>
+
+        <hr class="my-4" />
+
+        <div class="table-responsive text-nowrap mt-3">
+          <table class="table table-sm table-bordered table-striped small" id="existingDataTable">
+            <thead>
+              <tr class="bg-dark text-white">
+                <th class="text-center"><i class="bi bi-hash"></i></th>
+                <th><i class="bi bi-buildings me-1"></i> Company</th>
+                <th><i class="bi bi-envelope-fill me-1"></i> Email</th>
+                <th><i class="bi bi-telephone-fill me-1"></i> Phone</th>
+                <th><i class="bi bi-geo-alt-fill me-1"></i> City</th>
+                <th><i class="bi bi-person-badge-fill me-1"></i> Designation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in existing_rows %}
+              <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ row.CompanyName }}</td>
+                <td>{{ row.PersonEmailId }}</td>
+                <td>{{ row.PersonContactNumber1 }}</td>
+                <td>{{ row.PersonCity }}</td>
+                <td>{{ row.Desingnation }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      {% endif %}
+    </div>
+    <div class="col-md-4 mt-3 p-3 small border border-secondary rounded shadow-sm text-dark">
+      <div class="text-center my-3">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">Upload Import File{{ CRUD }}</h6>
+      </div>
+      <hr class="text-secondary" />
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {# Data Source (required) #}
+        <div class="mb-3">
+          <label for="{{ form.DataSource.id_for_label }}" class="form-label">
+            <i class="bi bi-database-fill me-1"></i>
+            Data Source <sup class="text-danger">*</sup>
+          </label>
+          {{ form.DataSource }}
+          {% if form.DataSource.errors %}
+          <div class="text-danger">{{ form.DataSource.errors }}</div>
+          {% endif %}
+        </div>
+
+        {# Topic (required) #}
+        <div class="mb-3">
+          <label for="{{ form.Topic.id_for_label }}" class="form-label">
+            <i class="bi bi-chat-left-text-fill me-1"></i>
+            Topic <sup class="text-danger">*</sup>
+          </label>
+          {{ form.Topic }}
+          {% if form.Topic.errors %}
+          <div class="text-danger">{{ form.Topic.errors }}</div>
+          {% endif %}
+        </div>
+
+        {# Campaign (required) #}
+        <div class="mb-3">
+          <label for="{{ form.Campaign.id_for_label }}" class="form-label">
+            <i class="bi bi-bullseye me-1"></i>
+            Campaign <sup class="text-danger">*</sup>
+          </label>
+          {{ form.Campaign }}
+          {% if form.Campaign.errors %}
+          <div class="text-danger">{{ form.Campaign.errors }}</div>
+          {% endif %}
+        </div>
+
+        {# File Upload (required) #}
+        <div class="mb-3">
+          <label for="{{ form.ImportFileName.id_for_label }}" class="form-label">
+            <i class="bi bi-file-earmark-arrow-up-fill me-1"></i>
+            Choose File <sup class="text-danger">*</sup>
+          </label>
+          {{ form.ImportFileName }}
+          {% if form.ImportFileName.errors %}
+          <div class="text-danger">{{ form.ImportFileName.errors }}</div>
+          {% endif %}
+        </div>
+
+        {# Is Active checkbox (optional) #}
+        <div class="form-check mb-3">
+          {{ form.IsActive }}
+          <label for="{{ form.IsActive.id_for_label }}" class="form-check-label">
+            Is Active
+          </label>
+          {% if form.IsActive.errors %}
+          <div class="text-danger">{{ form.IsActive.errors }}</div>
+          {% endif %}
+        </div>
+
+        <hr class="text-secondary" />
+
+        <div class="d-flex justify-content-between">
+          {% if not form.instance.id %}
+          <button type="submit" class="btn btn-dark bg-gradient btn-sm">
+            <i class="bi bi-upload me-1"></i> Upload
+          </button>
+          {% endif %}
+          <a href="{% url 'core:import_file_list' %}" class="btn btn-dark bg-gradient btn-sm">
+            <i class="bi bi-list-ul me-1"></i> Go to Import File List
+          </a>
+        </div>
+      </form>
+
+    </div>
+    <div class="col-md-4 p-3">
+      {% if sheet_html %}
+      <div class="container border rounded p-3 shadow-sm">
+        <h6 class="text-dark fw-bold mb-3">
+          <i class="bi bi-eye-fill me-1"></i> Uploaded File Preview
+        </h6>
+
+        <div class="table-responsive text-nowrap">
+          {{ sheet_html|safe }}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- DataTable Init -->
+    <script>
+      $(document).ready(function() {
+        // Automatically apply DataTable to any table inside the preview div
+        $('.table-responsive table').DataTable({
+          pageLength: 10,
+          responsive: true,
+          ordering: true,
+          lengthChange: false
+        });
+      });
+      $(document).ready(function() {
+        $('#existingDataTable').DataTable({
+          pageLength: 10,
+          responsive: true,
+          ordering: true,
+          columnDefs: [{
+              orderable: false,
+              targets: 0
+            } // Disable ordering on serial #
+          ]
+        });
+      });
+    </script>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+
+{% endblock %}

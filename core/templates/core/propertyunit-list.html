@@ -1,0 +1,349 @@
+<!-- templates/core/property-form.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="bi bi-door-closed me-2"></i>Property Units
+                    {% if property %}
+                    <small class="text-muted">- {{ property.property_name }}</small>
+                    {% endif %}
+                </h2>
+                <div>
+                    <a href="{% url 'core:add_property_unit' %}{% if property %}?property={{ property.id }}{% endif %}" 
+                       class="btn btn-dark">
+                        <i class="bi bi-plus-circle"></i> Add Unit
+                    </a>
+                    <a href="{% url 'core:property_list' %}" class="btn btn-outline-dark ms-2">
+                        <i class="bi bi-house"></i> Properties
+                    </a>
+                </div>
+            </div>
+            <p class="text-muted">Manage property units</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <select name="property" class="form-select form-select-sm">
+                                <option value="">All Properties</option>
+                                {% for prop in all_properties %}
+                                <option value="{{ prop.id }}" {% if property_filter == prop.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ prop.property_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="unit_type" class="form-select form-select-sm">
+                                <option value="">All Types</option>
+                                {% for type_key, type_name in unit_type_choices %}
+                                <option value="{{ type_key }}" {% if unit_type_filter == type_key %}selected{% endif %}>
+                                    {{ type_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="availability" class="form-select form-select-sm">
+                                <option value="">All Availability</option>
+                                {% for avail_key, avail_name in availability_choices %}
+                                <option value="{{ avail_key }}" {% if availability_filter == avail_key %}selected{% endif %}>
+                                    {{ avail_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="furnishing" class="form-select form-select-sm">
+                                <option value="">All Furnishing</option>
+                                {% for furn_key, furn_name in furnishing_choices %}
+                                <option value="{{ furn_key }}" {% if furnishing_filter == furn_key %}selected{% endif %}>
+                                    {{ furn_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-dark btn-sm">
+                                    <i class="bi bi-filter"></i> Filter
+                                </button>
+                                <a href="{% url 'core:propertyunit_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-x-circle"></i> Clear
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Units Table -->
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    {% if units %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped table-sm">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Property</th>
+                                    <th>Unit Type</th>
+                                    <th>Floor</th>
+                                    <th>Beds/Baths</th>
+                                    <th>Area (sqft)</th>
+                                    <th>Furnishing</th>
+                                    <th>Availability</th>
+                                    <th>Price</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for unit in units %}
+                                <tr>
+                                    <td>{{ unit.id }}</td>
+                                    <td>
+                                        <a href="{% url 'core:edit_property' unit.property.id %}" class="text-decoration-none">
+                                            {{ unit.property.property_name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ unit.get_unit_type_display }}</span>
+                                    </td>
+                                    <td>{{ unit.floor_number }}</td>
+                                    <td>
+                                        {{ unit.bedrooms }}B/{{ unit.bathrooms }}B
+                                        {% if unit.balconies > 0 %}
+                                        +{{ unit.balconies }} Bal
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if unit.area %}
+                                        {{ unit.area.super_builtup_area }}<br>
+                                        <small class="text-muted">{{ unit.area.area_unit }}</small>
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ unit.get_furnishing_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if unit.availability_status == 'available' %}
+                                        <span class="badge bg-success">Available</span>
+                                        {% elif unit.availability_status == 'sold' %}
+                                        <span class="badge bg-danger">Sold</span>
+                                        {% elif unit.availability_status == 'rented' %}
+                                        <span class="badge bg-warning text-dark">Rented</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Blocked</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% with pricing=unit.pricings.first %}
+                                        {% if pricing %}
+                                        ₹{{ pricing.price|floatformat:0 }}<br>
+                                        <small class="text-muted">₹{{ pricing.price_per_sqft|default:"-" }}/sqft</small>
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'core:edit_property_unit' unit.id %}" 
+                                               class="btn btn-outline-primary" title="Edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a href="#" 
+                                               class="btn btn-outline-info" title="View Details"
+                                               data-bs-toggle="modal" data-bs-target="#unitModal{{ unit.id }}">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'core:add_property_unit_price' unit.id %}" 
+                                               class="btn btn-outline-success" title="Add Pricing">
+                                                <i class="bi bi-currency-rupee"></i>
+                                            </a>
+                                        </div>
+
+                                        <!-- Unit Details Modal -->
+                                        <div class="modal fade" id="unitModal{{ unit.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-primary text-white">
+                                                        <h5 class="modal-title">
+                                                            <i class="bi bi-door-open me-2"></i>
+                                                            Unit Details - {{ unit.get_unit_type_display }}
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" 
+                                                                data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <h6>Basic Information</h6>
+                                                                <p>
+                                                                    <strong>Property:</strong> {{ unit.property.property_name }}<br>
+                                                                    <strong>Unit Type:</strong> {{ unit.get_unit_type_display }}<br>
+                                                                    <strong>Floor:</strong> {{ unit.floor_number }}<br>
+                                                                    <strong>Furnishing:</strong> {{ unit.get_furnishing_status_display }}<br>
+                                                                    <strong>Parking:</strong> {{ unit.car_parking }} slot(s)
+                                                                </p>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <h6>Specifications</h6>
+                                                                <p>
+                                                                    <strong>Bedrooms:</strong> {{ unit.bedrooms }}<br>
+                                                                    <strong>Bathrooms:</strong> {{ unit.bathrooms }}<br>
+                                                                    <strong>Balconies:</strong> {{ unit.balconies }}<br>
+                                                                    <strong>Availability:</strong> {{ unit.get_availability_status_display }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        {% if unit.area %}
+                                                        <div class="row mt-3">
+                                                            <div class="col-md-12">
+                                                                <h6>Area Details</h6>
+                                                                <table class="table table-sm">
+                                                                    <tr>
+                                                                        <td>Super Built-up Area:</td>
+                                                                        <td>{{ unit.area.super_builtup_area }} {{ unit.area.get_area_unit_display }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Built-up Area:</td>
+                                                                        <td>{{ unit.area.builtup_area|default:"N/A" }} {{ unit.area.get_area_unit_display }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Carpet Area:</td>
+                                                                        <td>{{ unit.area.carpet_area|default:"N/A" }} {{ unit.area.get_area_unit_display }}</td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        {% endif %}
+                                                        
+                                                        {% with pricing=unit.pricings.first %}
+                                                        {% if pricing %}
+                                                        <div class="row mt-3">
+                                                            <div class="col-md-12">
+                                                                <h6>Pricing Details</h6>
+                                                                <table class="table table-sm">
+                                                                    <tr>
+                                                                        <td>Price:</td>
+                                                                        <td>₹{{ pricing.price }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Price per sqft:</td>
+                                                                        <td>₹{{ pricing.price_per_sqft|default:"N/A" }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Maintenance:</td>
+                                                                        <td>₹{{ pricing.maintenance_charges|default:"N/A" }}/month</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Security Deposit:</td>
+                                                                        <td>₹{{ pricing.security_deposit|default:"N/A" }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Negotiable:</td>
+                                                                        <td>{{ pricing.price_negotiable|yesno:"Yes,No" }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Effective From:</td>
+                                                                        <td>{{ pricing.effective_from|date:'d M Y' }}</td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        {% endif %}
+                                                        {% endwith %}
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" 
+                                                                data-bs-dismiss="modal">Close</button>
+                                                        <a href="{% url 'core:edit_property_unit' unit.id %}" 
+                                                           class="btn btn-primary">Edit Unit</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if units.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if units.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ units.previous_page_number }}{% if property_filter %}&property={{ property_filter }}{% endif %}{% if unit_type_filter %}&unit_type={{ unit_type_filter }}{% endif %}{% if availability_filter %}&availability={{ availability_filter }}{% endif %}{% if furnishing_filter %}&furnishing={{ furnishing_filter }}{% endif %}">
+                                    Previous
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for i in units.paginator.page_range %}
+                                {% if units.number == i %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ i }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% if property_filter %}&property={{ property_filter }}{% endif %}{% if unit_type_filter %}&unit_type={{ unit_type_filter }}{% endif %}{% if availability_filter %}&availability={{ availability_filter }}{% endif %}{% if furnishing_filter %}&furnishing={{ furnishing_filter }}{% endif %}">
+                                        {{ i }}
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if units.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ units.next_page_number }}{% if property_filter %}&property={{ property_filter }}{% endif %}{% if unit_type_filter %}&unit_type={{ unit_type_filter }}{% endif %}{% if availability_filter %}&availability={{ availability_filter }}{% endif %}{% if furnishing_filter %}&furnishing={{ furnishing_filter }}{% endif %}">
+                                    Next
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-3">
+                            <i class="bi bi-door-closed display-1 text-muted"></i>
+                        </div>
+                        <h4 class="text-muted">No Property Units Found</h4>
+                        <p class="text-muted">Get started by adding your first property unit.</p>
+                        <a href="{% url 'core:add_property_unit' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i>Add First Unit
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

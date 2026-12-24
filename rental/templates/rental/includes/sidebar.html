@@ -1,0 +1,74 @@
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay"></div>
+<!-- Sidebar -->
+<div id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand d-flex align-items-center gap-3">
+        <div class="sidebar-brand-icon">
+            {% if logo %}
+            <img src="{{ logo.url }}" alt="{{ tenant_name }}" style="max-height: 32px; max-width: 32px;">
+            {% else %}
+            <i class="bi bi-building"></i>
+            {% endif %}
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="fw-bold">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estates" }}{% endif %}</span>
+        </div>
+    </div>
+    <div class="sidebar-nav">
+			<!-- Rentals Dashboard -->
+            <div class="nav-item {% if request.resolver_match.url_name == 'rental_dashboard' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'rental_dashboard' %}">
+                    <i class="nav-icon bi bi-speedometer2"></i>
+                    Rentals Dashboard
+                </a>
+            </div>
+
+            <div class="nav-item {% if request.resolver_match.url_name == 'rental_create' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'rental_create' %}">
+                    <i class="nav-icon bi bi-plus-circle"></i>
+                    Create Renewal
+                </a>
+            </div>
+
+            <div class="nav-item {% if request.resolver_match.url_name == 'rental_list' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'rental_list' %}">
+                    <i class="nav-icon bi bi-list-ul"></i>
+                    Renewal List
+                </a>
+            </div>
+
+            <div class="nav-item {% if request.resolver_match.url_name == 'rental_bulk_upload' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'rental_bulk_upload' %}">
+                    <i class="nav-icon bi bi-upload"></i>
+                    Import Renewals
+                </a>
+            </div>
+    </div>
+	    <!-- User Profile -->
+    <div class="sidebar-user">
+        <div class="d-flex align-items-center gap-3">
+            <div class="user-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="user-info-text">
+                <h6>{{ user.UserName }}</h6>
+                <small>{{ user.UserRole.RoleTitle }}</small>
+            </div>
+            <div class="dropdown ms-auto">
+                <button class="user-dropdown-toggle btn btn-link text-white p-0" type="button" 
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-key me-2"></i>Reset Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

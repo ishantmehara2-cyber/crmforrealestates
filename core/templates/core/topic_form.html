@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}{% block page_title %}Topic - {{CRUD}}{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-3">
+  <div class="row g-1">
+    <div class="col-md-4"></div>
+
+    <div class="col-md-4 p-3 small border border-secondary rounded shadow-sm text-dark">
+
+      <div class="text-center my-3">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">Topic - {{CRUD}}</h6>
+      </div>
+      <hr class="text-secondary">
+
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- Topic Title (Required) -->
+        <div class="mb-3">
+          <label for="{{ form.TopicTitle.id_for_label }}" class="form-label form-label-sm">
+            <i class="bi bi-card-text me-1"></i> Topic Title <sup class="text-danger">*</sup>
+          </label>
+          {{ form.TopicTitle }}
+          {% if form.TopicTitle.errors %}
+          <div class="text-danger">{{ form.TopicTitle.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Is Active Checkbox -->
+        <div class="form-check mb-2">
+          {{ form.IsActive }}
+          <label for="{{ form.IsActive.id_for_label }}" class="form-check-label">
+            Is Active
+          </label>
+          {{ form.IsActive.errors }}
+        </div>
+
+        <hr class="text-secondary">
+
+        <!-- Non-field Errors -->
+        {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+        <hr class="text-secondary">
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between">
+          <button type="submit" class="btn btn-dark btn-sm">
+            <i class="bi bi-floppy2"></i>
+          </button>
+          <a href="{% url 'core:topic' %}" class="btn btn-dark btn-sm" role="button">
+            <i class="bi bi-arrow-bar-left me-1"></i>
+          </a>
+        </div>
+      </form>
+
+    </div>
+
+    <div class="col-md-4"></div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

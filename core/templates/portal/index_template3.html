@@ -1,0 +1,383 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %} — Architectural Edition{% endblock %}
+
+{% block extra_css %}
+  /* =========================================================
+     Template 3: Architectural Dark / Showcase Layout
+     ========================================================= */
+  body {
+    background: #090c12 !important;
+    color: #f8fafc !important;
+  }
+
+  /* Header Overrides */
+  header {
+    background-color: rgba(9, 12, 18, 0.94) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hero-t3 {
+    position: relative;
+    padding: 170px 0 90px;
+    background: radial-gradient(ellipse at 50% 0%, #1e293b 0%, #090c12 80%);
+  }
+  .hero-t3-head {
+    text-align: center;
+    max-width: 860px;
+    margin: 0 auto 48px;
+  }
+  .hero-t3-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .hero-t3 h1 {
+    font-size: clamp(40px, 5.5vw, 72px);
+    font-weight: 300;
+    line-height: 1.08;
+    color: #f8fafc;
+    margin-bottom: 22px;
+  }
+  .hero-t3 h1 em {
+    font-style: italic;
+    color: #38bdf8;
+    font-weight: 400;
+  }
+  .hero-t3 p {
+    font-size: 17px;
+    line-height: 1.75;
+    color: #94a3b8;
+    max-width: 620px;
+    margin: 0 auto 36px;
+  }
+  .hero-t3-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-cyan {
+    background: #38bdf8;
+    color: #090c12;
+    border: 1px solid #38bdf8;
+    font-weight: 600;
+    padding: 14px 28px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all .3s ease;
+  }
+  .btn-cyan:hover {
+    background: transparent;
+    color: #38bdf8;
+  }
+  .btn-dark-line {
+    background: transparent;
+    color: #f8fafc;
+    border: 1px solid rgba(248,250,252,0.3);
+    padding: 14px 28px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all .3s ease;
+  }
+  .btn-dark-line:hover {
+    background: #f8fafc;
+    color: #090c12;
+  }
+
+  /* Cinema Aspect Slider Box */
+  .t3-slider-box {
+    position: relative;
+    max-width: 1180px;
+    margin: 0 auto;
+    height: 520px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.9);
+    border: 1px solid rgba(255,255,255,0.12);
+    background: #000;
+  }
+  @media(max-width:768px){ .t3-slider-box { height: 360px; } }
+  .t3-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+  }
+  .t3-slide.active { opacity: 1; }
+  .t3-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .t3-slide-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 34px 40px;
+    background: linear-gradient(180deg, transparent 0%, rgba(9,12,18,0.95) 100%);
+    color: #f8fafc;
+  }
+  .t3-slide-caption h3 {
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 6px;
+    color: #f8fafc;
+  }
+  .t3-slide-caption p {
+    font-size: 14.5px;
+    color: #38bdf8;
+    margin: 0;
+    font-weight: 500;
+  }
+
+  /* Portfolio Section */
+  .t3-section {
+    padding: 100px 0 120px;
+    background: #090c12;
+  }
+  .t3-sec-head {
+    margin-bottom: 54px;
+    text-align: center;
+  }
+  .t3-sec-head h2 {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 300;
+    color: #f8fafc;
+  }
+  .t3-sec-head h2 em {
+    font-style: italic;
+    color: #38bdf8;
+  }
+
+  /* Architectural Cards Grid */
+  .t3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+  @media(max-width:980px){ .t3-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media(max-width:640px){ .t3-grid { grid-template-columns: 1fr; } }
+
+  .t3-card {
+    background: #121722;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .t3-card:hover {
+    transform: translateY(-8px);
+    border-color: #38bdf8;
+    box-shadow: 0 20px 40px -15px rgba(56,189,248,0.25);
+  }
+  .t3-card-img {
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+  }
+  .t3-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .t3-card:hover .t3-card-img img {
+    transform: scale(1.07);
+  }
+  .t3-card-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(9,12,18,0.85);
+    backdrop-filter: blur(8px);
+    color: #38bdf8;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .t3-card-body {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .t3-card-title {
+    font-size: 21px;
+    font-weight: 400;
+    color: #f8fafc;
+    margin-bottom: 8px;
+  }
+  .t3-card-price {
+    font-size: 20px;
+    color: #38bdf8;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .t3-card-meta {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .t3-card-foot {
+    margin-top: auto;
+  }
+
+  /* Footer & CTA overrides */
+  .t3-cta-band {
+    padding: 110px 0;
+    background: #05070a;
+    color: #f8fafc;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .t3-cta-band h2 {
+    font-size: clamp(34px, 5vw, 56px);
+    color: #f8fafc;
+    margin-bottom: 18px;
+  }
+  .t3-cta-band h2 em {
+    font-style: italic;
+    color: #38bdf8;
+  }
+  .t3-cta-band p {
+    color: #94a3b8;
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto 36px;
+  }
+
+  footer {
+    background: #05070a !important;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO TEMPLATE 3 (ARCHITECTURAL DARK) ============ -->
+<section class="hero-t3">
+  <div class="wrap">
+    <div class="hero-t3-head">
+      <div class="hero-t3-eyebrow">
+        <i class="bi bi-building"></i>
+        Architectural Portfolio
+      </div>
+      <h1>{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name }}{% endif %}<br><em>Properties &amp; Estates</em></h1>
+      <p>Explore luxury residences, prime plots, and commercial landmark addresses verified directly by our team.</p>
+      <div class="hero-t3-actions">
+        <a href="#properties" class="btn-cyan text-decoration-none">View Property Collection</a>
+        <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}" class="btn-dark-line text-decoration-none">Call Advisor</a>
+      </div>
+    </div>
+
+    <!-- Architectural Cinema Slider Box -->
+    <div class="t3-slider-box">
+      {% for item in banner_items %}
+        <div class="t3-slide{% if forloop.first %} active{% endif %}">
+          {% if item.cover %}
+            <img src="{{ item.cover.get_preview_url }}" alt="{{ item.property.property_name }}">
+          {% endif %}
+          <div class="t3-slide-caption">
+            <h3>{{ item.property.property_name }}</h3>
+            <p>{{ item.property.locality }}{% if item.property.locality and item.property.city %}, {% endif %}{{ item.property.city }} • {{ item.property.get_price_display }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <div class="t3-slide active" style="background:#000;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;letter-spacing:1px;text-transform:uppercase;">
+          Solid Black Background — No Property Images
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED PROPERTIES ============ -->
+<section class="t3-section" id="properties">
+  <div class="wrap">
+    <div class="t3-sec-head">
+      <h2>Curated <em>Portfolio</em></h2>
+    </div>
+
+    <div class="t3-grid">
+      {% for item in property_cards %}
+        <div class="t3-card">
+          <div class="t3-card-img">
+            {% if item.cover and item.cover.get_preview_url %}
+              <img src="{{ item.cover.get_preview_url }}" alt="{{ item.property.property_name }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop';">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop" alt="{{ item.property.property_name }}">
+            {% endif %}
+            <div class="t3-card-tag">{{ item.property.get_property_category_display }}</div>
+          </div>
+          <div class="t3-card-body">
+            <div class="t3-card-title">{{ item.property.property_name|truncatechars:35 }}</div>
+            <div class="t3-card-price">{{ item.property.get_price_display }}</div>
+            <div class="t3-card-meta">{{ item.property.locality }}{% if item.property.locality and item.property.city %}, {% endif %}{{ item.property.city }} • {{ item.property.get_unit_type_display }}</div>
+            <div class="t3-card-foot">
+              <a href="{% url 'public_property_detail' website_slug=item.property.website_slug %}" class="btn-cyan w-100 py-2 fs-6 text-center text-decoration-none d-block">Explore Property →</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:60px;color:#64748b;">No properties published yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section class="t3-cta-band" id="contact">
+  <div class="wrap">
+    <div class="hero-t3-eyebrow" style="margin-bottom:16px;">Direct Consultation</div>
+    <h2>Connect with <em>{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name }}{% endif %}</em></h2>
+    <p>Our advisory team will curate verified property choices tailored to your requirements.</p>
+    <div class="hero-t3-actions">
+      <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}" class="btn-dark-line text-decoration-none">
+        Call {% if contact_phone %}{{ contact_phone }}{% else %}+91 90826 41411{% endif %}
+      </a>
+      <a href="https://wa.me/{% if contact_whatsapp %}{{ contact_whatsapp }}{% else %}919082641411{% endif %}" class="btn-cyan text-decoration-none">
+        WhatsApp Us
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Fade loop every 3s if >= 2 slides exist
+const t3Slides = document.querySelectorAll('.t3-slide');
+let t3Idx = 0;
+if (t3Slides.length >= 2) {
+  setInterval(() => {
+    t3Slides[t3Idx].classList.remove('active');
+    t3Idx = (t3Idx + 1) % t3Slides.length;
+    t3Slides[t3Idx].classList.add('active');
+  }, 3000);
+}
+</script>
+{% endblock %}

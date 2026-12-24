@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Real Estate CRM - Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% load static %}
+<link rel="icon" href="{% static 'assets/brand/favicon.ico' %}">
+<link href="{% static 'bootstrap-5-3-6/dist/custom-css/custom_bootstrap.css' %}" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(135deg,#0d6efd,#212529);
+    min-height:100vh;
+}
+.auth-card{
+    max-width:420px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+.auth-header{
+    background:#0d6efd;
+    color:#fff;
+    padding:18px;
+    border-radius:12px 12px 0 0;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="container d-flex justify-content-center align-items-center vh-100">
+<div class="card auth-card w-100">
+    <div class="auth-header">
+        <h5 class="mb-0">Real Estate CRM</h5>
+        <small>Login to your account</small>
+    </div>
+
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control form-control-sm" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control form-control-sm" required>
+            </div>
+
+            <button class="btn btn-primary btn-sm w-100">Login</button>
+
+            <div class="text-center mt-2">
+                <a href="{% url 'core:password_reset' %}" class="small">Forgot Password?</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

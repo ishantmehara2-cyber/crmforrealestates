@@ -1,0 +1,505 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}{% block page_title %}Topic{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% load static humanize %}
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+
+<style>
+/* Modern Card Styles */
+.card-hover {
+    transition: all 0.3s ease;
+    border: 1px solid #e1e5e9;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+    border-color: #d0d7de;
+}
+
+.stat-card {
+    border-radius: 12px;
+    overflow: hidden;
+    border: none;
+}
+
+.stat-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-lg {
+    width: 56px;
+    height: 56px;
+}
+
+.performance-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.conversion-meter {
+    height: 6px;
+    border-radius: 3px;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.conversion-fill {
+    height: 100%;
+    border-radius: 3px;
+}
+
+/* Status indicators */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.status-active { background-color: #00d97e; }
+.status-inactive { background-color: #e63757; }
+
+/* Filter section */
+.filter-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+}
+
+.filter-section .form-control,
+.filter-section .form-select {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #333;
+}
+
+.filter-section .form-control::placeholder {
+    color: rgba(0, 0, 0, 0.5);
+}
+
+/* Table styling */
+.table-responsive {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Action buttons */
+.btn-action {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Pagination */
+.pagination .page-link {
+    border-radius: 8px;
+    margin: 0 4px;
+    border: none;
+    color: #495057;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+/* Empty state */
+.empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+</style>
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-2" style="color: #2d3748; font-weight: 700;">
+                <i class="fas fa-users me-2" style="color: #667eea;"></i>Sales Team Performance
+            </h1>
+            <p class="text-muted mb-0">Monitor and manage your sales team's performance metrics</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#exportModal">
+                <i class="fas fa-file-export me-1"></i> Export
+            </button>
+            <button class="btn btn-primary" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Total Salespersons</h6>
+                            <h2 class="mb-0">{{ total_salespersons|intcomma }}</h2>
+                        </div>
+                        <div class="stat-card-icon bg-white bg-opacity-25">
+                            <i class="fas fa-users fa-xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Total Revenue</h6>
+                            <h2 class="mb-0">₹{{ total_confirmed_value|intcomma }}</h2>
+                        </div>
+                        <div class="stat-card-icon bg-white bg-opacity-25">
+                            <i class="fas fa-rupee-sign fa-xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Avg. Conversion Rate</h6>
+                            <h2 class="mb-0">{{ avg_conversion_rate|floatformat:1 }}%</h2>
+                        </div>
+                        <div class="stat-card-icon bg-white bg-opacity-25">
+                            <i class="fas fa-chart-line fa-xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Avg. Revenue/Person</h6>
+                            <h4 class="mb-0">
+                                ₹{% if total_salespersons > 0 %}{{ total_confirmed_value|floatformat:0|intcomma }}{% else %}0{% endif %}
+                            </h4>
+                        </div>
+                        <div class="stat-card-icon bg-white bg-opacity-25">
+                            <i class="fas fa-user-tie fa-xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card filter-section mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control" 
+                               name="search" 
+                               placeholder="Search by name, email or phone..." 
+                               value="{{ search_query }}"
+                               id="searchInput">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="sort_by" id="sortSelect">
+                        <option value="total_confirm_value" {% if sort_by == 'total_confirm_value' %}selected{% endif %}>
+                            🔥 Sort by Revenue
+                        </option>
+                        <option value="conversion_rate" {% if sort_by == 'conversion_rate' %}selected{% endif %}>
+                            📈 Sort by Conversion
+                        </option>
+                        <option value="confirmed_leads" {% if sort_by == 'confirmed_leads' %}selected{% endif %}>
+                            ✅ Sort by Confirmed Leads
+                        </option>
+                        <option value="assigned_leads" {% if sort_by == 'assigned_leads' %}selected{% endif %}>
+                            📋 Sort by Assigned Leads
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-light w-100" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salesperson Cards -->
+    <div class="row g-4">
+        {% for data in performance_data %}
+        <div class="col-xl-4 col-lg-6">
+            <div class="card card-hover h-100">
+                <div class="card-body">
+                    <!-- Header -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar avatar-lg me-3">
+                            <div class="avatar-initial rounded-circle bg-gradient-primary text-white d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 20px; font-weight: 600;">
+                                {{ data.salesperson.UserName|first|upper }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">{{ data.salesperson.UserName }}</h5>
+                            <div class="text-muted small">
+                                <i class="fas fa-envelope me-1"></i> {{ data.salesperson.Email|truncatechars:20 }}
+                            </div>
+                        </div>
+                        <span class="status-dot {% if data.salesperson.IsActive %}status-active{% else %}status-inactive{% endif %}"></span>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-light rounded">
+                                <div class="h5 mb-1">{{ data.total_leads|default:0 }}</div>
+                                <small class="text-muted">Total Leads</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-light rounded">
+                                <div class="h5 mb-1 text-success">{{ data.confirmed_leads|default:0 }}</div>
+                                <small class="text-muted">Confirmed</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-light rounded">
+                                <div class="h5 mb-1 text-warning">{{ data.interested_leads|default:0 }}</div>
+                                <small class="text-muted">Interested</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-light rounded">
+                                <div class="h5 mb-1 text-primary">{{ data.assigned_leads|default:0 }}</div>
+                                <small class="text-muted">Assigned</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue & Conversion -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Revenue Generated</span>
+                            <strong class="text-success">₹{{ data.total_confirm_value|default:0|intcomma }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Conversion Rate</span>
+                            <span class="fw-bold {% if data.conversion_rate >= 30 %}text-success{% elif data.conversion_rate >= 15 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ data.conversion_rate|default:0|floatformat:1 }}%
+                            </span>
+                        </div>
+                        <div class="conversion-meter mb-3">
+                            <div class="conversion-fill {% if data.conversion_rate >= 30 %}bg-success{% elif data.conversion_rate >= 15 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                 style="width: {% if data.conversion_rate > 100 %}100{% else %}{{ data.conversion_rate|default:0 }}{% endif %}%">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'core:admin_salesperson_detail' data.salesperson.id %}" 
+                           class="btn btn-outline-primary btn-action flex-fill">
+                            <i class="fas fa-chart-line"></i> View Details
+                        </a>
+                        <a href="mailto:{{ data.salesperson.Email }}" 
+                           class="btn btn-outline-secondary btn-action">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                        <a href="tel:{{ data.salesperson.PrimaryContact }}" 
+                           class="btn btn-outline-success btn-action">
+                            <i class="fas fa-phone"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top">
+                    <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        Last updated {{ data.salesperson.ModifiedTs|timesince }} ago
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body empty-state">
+                    <i class="fas fa-users fa-3x mb-4"></i>
+                    <h4 class="mb-3">No Salespersons Found</h4>
+                    <p class="text-muted mb-0">There are currently no salespersons in the system.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if performance_data.has_other_pages %}
+    <div class="d-flex justify-content-center mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if performance_data.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" aria-label="First">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ performance_data.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" aria-label="Previous">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in performance_data.paginator.page_range %}
+                    {% if performance_data.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > performance_data.number|add:'-3' and num < performance_data.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if performance_data.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ performance_data.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" aria-label="Next">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ performance_data.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" aria-label="Last">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Export Options</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportExcel()">
+                        <i class="fas fa-file-excel me-2"></i> Export as Excel
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="exportPDF()">
+                        <i class="fas fa-file-pdf me-2"></i> Export as PDF
+                    </button>
+                    <button class="btn btn-outline-info" onclick="exportCSV()">
+                        <i class="fas fa-file-csv me-2"></i> Export as CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter functions
+function applyFilters() {
+    const search = document.getElementById('searchInput').value;
+    const sortBy = document.getElementById('sortSelect').value;
+    let url = '?';
+    
+    if (search) url += `search=${encodeURIComponent(search)}&`;
+    if (sortBy) url += `sort_by=${sortBy}`;
+    
+    window.location.href = url;
+}
+
+// Enter key to search
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        applyFilters();
+    }
+});
+
+// Export functions
+function exportExcel() {
+    window.location.href = "{% url 'core:admin_salesperson_performance_export' 0 %}".replace('0', 'all');
+}
+
+function exportPDF() {
+    alert('PDF export feature coming soon!');
+}
+
+function exportCSV() {
+    alert('CSV export feature coming soon!');
+}
+
+// Auto-refresh every 2 minutes (optional)
+setTimeout(() => {
+    if (confirm('Refresh page to see latest data?')) {
+        location.reload();
+    }
+}, 120000);
+</script>
+{% endblock %}

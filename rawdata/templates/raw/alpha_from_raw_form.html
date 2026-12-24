@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+RawData List
+{% endblock %}
+{% block page_title %}
+
+{% endblock %}
+{% block app_css_files %}
+{% endblock %}
+{% block app_js_files %}
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+
+<div class="container mt-3">
+    {% if messages %}
+    <div class="alert alert-warning">
+        {% for message in messages %}
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x mr-3"></i>
+            <div>{{ message }}</div>
+        </div>
+        {% endfor %}
+        
+        {% if show_force_option %}
+        <hr>
+        
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="forceCreate" name="force_create" required>
+                <label class="form-check-label" for="forceCreate">
+                    I confirm this is not a duplicate record
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save mr-2"></i>Create Anyway
+            </button>
+            <a href="{% url 'raw:rawdata-detail' pk=raw_data.id %}" class="btn btn-secondary ml-2">
+                <i class="fas fa-times mr-2"></i>Cancel
+            </a>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not show_force_option %}
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">
+                <i class="fas fa-plus-circle mr-2"></i>Create Alpha Data from Raw Data
+            </h3>
+        </div>
+<!-- Display messages -->
+{% for message in messages %}
+<div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">
+  {{ message }}
+</div>
+{% endfor %}
+
+<!-- Form fields... -->
+{% if duplicate_exists %}
+<div class="alert alert-danger">
+  Cannot create record - duplicate email or phone already exists
+</div>
+{% endif %}
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="text-right">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save mr-2"></i>Save Alpha Data
+                    </button>
+                    <a href="{% url 'raw:rawdata-detail' pk=raw_data.id %}" class="btn btn-secondary ml-2">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

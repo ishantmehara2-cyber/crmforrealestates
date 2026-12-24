@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}
+{{ is_edit|yesno:'View Raw Data Upload,Add Raw Data Upload' }}
+{% endblock %}
+{% block page_title %}
+User Module
+{% endblock %}
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row g-1">
+    <div class="col-lg-6 pe-2 small text-dark">
+      {% if raw_data_list %}
+      <div class="container border p-3 rounded border-secondary">
+
+        <h6 class="text-dark fw-bold mt-4">RawData Records</h6>
+        <hr class="text-secondary" />
+        <div class="table-responsive">
+          <table id="rawdata-table" class="table table-sm table-bordered table-striped">
+            <thead>
+              <tr>
+                <th class="bg-dark bg-gradient text-white text-center">Company</th>
+                <th class="bg-dark bg-gradient text-white text-center">Website</th>
+                <th class="bg-dark bg-gradient text-white text-center">Contact</th>
+                <th class="bg-dark bg-gradient text-white text-center">Email</th>
+                <th class="bg-dark bg-gradient text-white text-center">Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for obj in raw_data_list %}
+              <tr>
+                <td>{{ obj.CompanyName }}</td>
+                <td>{{ obj.CompanyWebsite }}</td>
+                <td>{{ obj.PersonContact1 }}</td>
+                <td>{{ obj.PersonEmailID1 }}</td>
+                <td>{{ obj.CompanyCity }}, {{ obj.CompanyState }}, {{ obj.CompanyCountry }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+      <script>
+        $(document).ready(function() {
+          $('#rawdata-table').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            ordering: true,
+            responsive: true
+          })
+        })
+      </script>
+
+    </div>
+    <div class="col-lg-6 pe-2 small text-dark">
+      {% if raw_data_list %} <div class="container border p-3 rounded border-secondary">
+
+        <h6 class="text-dark fw-bold mt-4">Uploaded File Preview</h6>
+        <hr class="text-secondary" />
+        <div class="table-responsive">
+          {% if file_data %}
+          <div class="table-responsive">
+            <table id="file-preview-table" class="table table-sm table-bordered table-striped">
+              <thead>
+                <tr>
+                  {% for key in file_data.0.keys %}
+                  <th class="bg-dark bg-gradient text-white text-center">{{ key }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in file_data %}
+                <tr>
+                  {% for val in row.values %}
+                  <td>{{ val }}</td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+          <script>
+            $(document).ready(function() {
+              $('#file-preview-table').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                ordering: true,
+                responsive: true
+              })
+            })
+          </script>
+        </div>
+
+      </div> {% endif %}
+    </div>
+    <div class="col-lg-4 offset-lg-4 p-3 small border border-secondary rounded shadow-sm text-dark">
+      <div class="text-center my-3">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">{{ is_edit|yesno:'View Raw Data Upload,Add Raw Data Upload' }}</h6>
+      </div>
+
+      <hr class="text-secondary" />
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- File Upload -->
+        <div class="mb-3">
+          <label for="{{ form.FileName.id_for_label }}" class="form-label form-label-sm">
+            <i class="bi bi-upload me-1 text-dark"></i> Upload File <span class="text-danger">*</span>
+          </label>
+          {{ form.FileName }}
+          {% for error in form.FileName.errors %}
+          <div class="text-danger">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Raw Data Source -->
+        <div class="mb-3">
+          <label for="{{ form.RawDataSource.id_for_label }}" class="form-label form-label-sm">
+            <i class="bi bi-database-fill-up me-1 text-dark"></i> Raw Data Source <span class="text-danger">*</span>
+          </label>
+          {{ form.RawDataSource }}
+          {% for error in form.RawDataSource.errors %}
+          <div class="text-danger">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Row Data Source Details -->
+        <div class="mb-3">
+          <label for="{{ form.RowDataSourceDetails.id_for_label }}" class="form-label form-label-sm">
+            <i class="bi bi-card-text me-1 text-dark"></i> Row Data Source Details <span class="text-danger">*</span>
+          </label>
+          {{ form.RowDataSourceDetails }}
+          {% for error in form.RowDataSourceDetails.errors %}
+          <div class="text-danger">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <hr class="text-secondary" />
+
+        <!-- Submit Buttons -->
+        {% if not is_view %}
+        <button type="submit" class="btn btn-success btn-sm">
+          <i class="bi bi-floppy2"></i>
+        </button>
+        {% endif %}
+        <a href="{% url 'raw:utilityfileupload_list' %}" class="btn btn-dark btn-sm float-end" role="button">
+          <i class="bi bi-arrow-bar-left"></i>
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

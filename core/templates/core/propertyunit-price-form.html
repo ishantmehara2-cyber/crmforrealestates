@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-currency-rupee me-2"></i>{{ title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Unit Details</h6>
+                        <p class="mb-1"><strong>Property:</strong> {{ unit.property.property_name }}</p>
+                        <p class="mb-1"><strong>Unit Type:</strong> {{ unit.get_unit_type_display }}</p>
+                        <p class="mb-1"><strong>Floor:</strong> {{ unit.floor_number }}</p>
+                        <p class="mb-0"><strong>Area:</strong> {{ unit.area.super_builtup_area|default:"N/A" }} {{ unit.area.get_area_unit_display|default:"" }}</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <!-- Price -->
+                            <div class="col-md-12">
+                                <label class="form-label">Price (₹) *</label>
+                                {{ form.price }}
+                                {% if form.price.errors %}
+                                <div class="text-danger small">{{ form.price.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Price per sqft -->
+                            <div class="col-md-6">
+                                <label class="form-label">Price per sqft (₹)</label>
+                                {{ form.price_per_sqft }}
+                            </div>
+                            
+                            <!-- Maintenance Charges -->
+                            <div class="col-md-6">
+                                <label class="form-label">Maintenance Charges (₹/month)</label>
+                                {{ form.maintenance_charges }}
+                            </div>
+                            
+                            <!-- Security Deposit -->
+                            <div class="col-md-6">
+                                <label class="form-label">Security Deposit (₹)</label>
+                                {{ form.security_deposit }}
+                            </div>
+                            
+                            <!-- Effective From -->
+                            <div class="col-md-6">
+                                <label class="form-label">Effective From *</label>
+                                {{ form.effective_from }}
+                            </div>
+                            
+                            <!-- Price Negotiable -->
+                            <div class="col-md-12">
+                                <div class="form-check">
+                                    {{ form.price_negotiable }}
+                                    <label class="form-check-label" for="{{ form.price_negotiable.id_for_label }}">
+                                        Price is Negotiable
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-dark">
+                                <i class="bi bi-save"></i> Save Pricing
+                            </button>
+                            <a href="{% url 'core:propertyunit_list' %}" class="btn btn-outline-secondary ms-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

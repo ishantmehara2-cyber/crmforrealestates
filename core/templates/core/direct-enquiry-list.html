@@ -1,0 +1,1117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+  Core
+{% endblock %}
+{% block page_title %}
+  Direct Enquiries
+{% endblock %}
+{% block app_css_files %}
+  <style>
+    :root {
+      --sky-blue: #0ea5e9;
+      --sky-blue-light: #7dd3fc;
+      --sky-blue-dark: #0369a1;
+      --sky-blue-bg: #f0f9ff;
+      --navy-dark: #1e293b;
+      --gray-light: #f8fafc;
+      --text-dark: #334155;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--sky-blue-bg);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+    
+    /* Sidebar Styles */
+    #sidebar {
+      background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sky-blue-dark) 100%);
+      color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 260px;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    #sidebar.collapsed {
+      width: 80px;
+    }
+    
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+      display: none !important;
+    }
+    
+    #sidebar.collapsed .nav-item {
+      justify-content: center !important;
+      padding: 0.75rem !important;
+    }
+    
+    .sidebar-brand {
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .sidebar-brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--sky-blue);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+    }
+    
+    .sidebar-brand-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    
+    .sidebar-nav {
+      padding: 1rem 0;
+      overflow-y: auto;
+      height: calc(100vh - 200px);
+    }
+    
+    .nav-item {
+      margin: 0.25rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      padding: 0.75rem 1rem;
+    }
+    
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+    
+    .nav-item.active {
+      background: var(--sky-blue);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+    
+    .nav-link {
+      color: rgba(255, 255, 255, 0.9) !important;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .nav-link:hover {
+      color: white !important;
+    }
+    
+    .nav-icon {
+      font-size: 1.2rem;
+      min-width: 24px;
+      text-align: center;
+    }
+    
+    .nav-item-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    /* User Profile in Sidebar */
+    .sidebar-user {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--sky-blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      border: 2px solid var(--sky-blue-light);
+    }
+    
+    .user-info-text h6 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    .user-info-text small {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    /* Main Content Area */
+    #main-content {
+      margin-left: 260px;
+      transition: margin-left 0.3s ease;
+      min-height: 100vh;
+    }
+    
+    #main-content.expanded {
+      margin-left: 80px;
+    }
+    
+    /* Top Header */
+    .top-header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .sidebar-toggle {
+      background: none;
+      border: none;
+      color: var(--sky-blue);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    
+    .sidebar-toggle:hover {
+      background: var(--sky-blue-bg);
+    }
+    
+    .search-box {
+      position: relative;
+      max-width: 400px;
+    }
+    
+    .search-box input {
+      padding: 0.5rem 1rem 0.5rem 2.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+    
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--sky-blue);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+    
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Status Bar */
+    .status-bar {
+      background: linear-gradient(90deg, var(--sky-blue-dark), var(--sky-blue));
+      color: white;
+      padding: 0.5rem 1.5rem;
+      font-size: 0.9rem;
+      border-bottom: 2px solid white;
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+    
+    /* Content Styling */
+    .content-wrapper {
+      padding: 2rem;
+    }
+    
+    .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(14, 165, 233, 0.1);
+      margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+      background: linear-gradient(135deg, var(--sky-blue-dark), var(--sky-blue));
+      color: white;
+      border-bottom: none;
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px 12px 0 0 !important;
+    }
+    
+    .card-title {
+      color: white;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    /* Table Styling */
+    .table {
+      --bs-table-bg: transparent;
+      margin-bottom: 0;
+    }
+    
+    .table thead th {
+      background: var(--navy-dark);
+      color: white;
+      border: none;
+      padding: 1rem 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .table tbody td {
+      padding: 1rem 1.5rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
+      transition: all 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+      background-color: var(--sky-blue-bg);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Badge Styling */
+    .badge {
+      padding: 0.35em 0.65em;
+      font-weight: 500;
+      font-size: 0.85em;
+      border-radius: 6px;
+    }
+    
+    .badge-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    
+    .badge-info {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+    }
+    
+    .badge-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    
+    .badge-light {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    
+    /* Button Styling */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+      border: none;
+      padding: 0.5rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--sky-blue-dark), #075985);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      padding: 0.5rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-success:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-dark {
+      background: linear-gradient(135deg, #475569, #334155);
+      border: none;
+      padding: 0.5rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-dark:hover {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+    }
+    
+    .btn-outline-primary {
+      color: var(--sky-blue);
+      border-color: var(--sky-blue);
+      background: transparent;
+    }
+    
+    .btn-outline-primary:hover {
+      background: var(--sky-blue);
+      border-color: var(--sky-blue);
+      color: white;
+    }
+    
+    .btn-outline-info {
+      color: #0ea5e9;
+      border-color: #0ea5e9;
+      background: transparent;
+    }
+    
+    .btn-outline-info:hover {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: white;
+    }
+    
+    .btn-outline-success {
+      color: #10b981;
+      border-color: #10b981;
+      background: transparent;
+    }
+    
+    .btn-outline-success:hover {
+      background: #10b981;
+      border-color: #10b981;
+      color: white;
+    }
+    
+    .btn-group .btn {
+      border-radius: 6px !important;
+      margin: 0 2px;
+    }
+    
+    /* Pagination */
+    .pagination .page-item.active .page-link {
+      background: var(--sky-blue);
+      border-color: var(--sky-blue);
+      color: white;
+    }
+    
+    .pagination .page-link {
+      color: var(--sky-blue);
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 0.75rem;
+      margin: 0 2px;
+      border-radius: 6px;
+    }
+    
+    .pagination .page-link:hover {
+      background: var(--sky-blue-bg);
+      border-color: var(--sky-blue);
+    }
+    
+    /* Modal Styling */
+    .modal-header {
+      background: linear-gradient(135deg, var(--sky-blue-dark), var(--sky-blue));
+      color: white;
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+    }
+    
+    .modal-title {
+      font-weight: 600;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    
+    .empty-state-icon {
+      font-size: 4rem;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      #sidebar {
+        transform: translateX(-100%);
+      }
+    
+      #sidebar.show {
+        transform: translateX(0);
+      }
+    
+      #main-content {
+        margin-left: 0 !important;
+      }
+    
+      .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+      }
+    
+      .sidebar-overlay.show {
+        display: block;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .table-responsive {
+        font-size: 0.9rem;
+      }
+    
+      .btn-group {
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+    
+      .btn-group .btn {
+        width: 100%;
+      }
+    }
+    
+    /* Footer */
+    .footer {
+      background: white;
+      border-top: 1px solid #e2e8f0;
+      padding: 1.5rem;
+      margin-top: auto;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--sky-blue-light);
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--sky-blue);
+    }
+  </style>
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/sidebar.html' %}
+
+  <!-- Main Content -->
+  <div id="main-content">
+    {% include 'core/includes/header.html' %}
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-bell"></i>
+          <span class="notification-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user.UserName }}</button>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li class="px-3 py-2">
+              <strong>{{ user.UserName }}</strong><br />
+              <small class="text-muted">{{ user.UserRole.RoleTitle }}</small>
+            </li>
+            <li>
+              <hr class="dropdown-divider" />
+            </li>
+            <li>
+              <a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="#"><i class="bi bi-key me-2"></i>Reset Password</a>
+            </li>
+            <li>
+              <hr class="dropdown-divider" />
+            </li>
+            <li>
+              <a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar d-flex justify-content-between align-items-center">
+      <div>
+        <span class="status-indicator"></span>
+        <span>Server Status: <strong>Online</strong></span>
+      </div>
+      <div>
+        <i class="bi bi-clock me-1"></i>
+        <span id="liveDateTime"></span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+	  {% if messages %}
+    <div class="container-fluid mb-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+          {{ message|safe }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+      <!-- Header Card -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title mb-0">
+                <i class="bi bi-person-plus me-2"></i>
+                Direct Enquiry List
+              </h5>
+              <p class="mb-0 text-white-50" style="font-size: 0.9rem;">
+                <i class="bi bi-info-circle me-1"></i>
+                Manage direct customer generated from enquiries
+              </p>
+            </div>
+			<div class="d-flex gap-2">
+			  <a href="{% url 'core:add_direct_enquiry' %}"
+				 class="btn btn-light btn-sm">
+				<i class="bi bi-plus-circle me-1"></i> Add New Enquiry
+			  </a>
+
+			  <a href="{% url 'core:export_direct_enquiry_excel' %}{% if active_data_source %}?data_source={{ active_data_source }}{% endif %}"
+				 class="btn btn-success btn-sm">
+				<i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+			  </a>
+			</div>
+			
+            <!--<a href="{% url 'core:add_direct_enquiry' %}" class="btn btn-light btn-sm"><i class="bi bi-plus-circle me-1"></i> Add New Enquiry</a>
+			<a href="{% url 'core:export_direct_enquiry_excel' %}{% if active_data_source %}?data_source={{ active_data_source }}{% endif %}"
+			 class="btn btn-success btn-sm">
+			<i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+		   </a>
+		   -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Enquiries Table Card -->
+      <div class="card">
+        <div class="card-body p-0">
+          {% if enquiries %}
+            <div class="table-responsive" style="max-height: 600px;">
+              <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                  <tr>
+                    <!--<th class="text-center" style="width: 60px;">ID</th>-->
+                    <th>Customer Name</th>
+                    <th>Contact Info</th>
+					 <th>Budget</th>
+					<th>Preference</th>
+          <th>Rent/Sale</th>
+          
+                    <th>Data Source</th>
+                    <th>Created By</th>
+                    <th>Created At</th>
+                    <th class="text-center" style="width: 180px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for enquiry in enquiries %}
+                    <!-- View Details Modal -->
+                    <div class="modal fade" id="viewModal{{ enquiry.id }}" tabindex="-1">
+                      <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title">
+                              <i class="bi bi-person-badge me-2"></i>
+                              Enquiry Details #{{ enquiry.id }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="row">
+                              <div class="col-md-6">
+                                <div class="card mb-3">
+                                  <div class="card-header bg-light">
+                                    <h6 class="mb-0">Customer Information</h6>
+                                  </div>
+                                  <div class="card-body">
+                                    <div class="mb-2">
+                                      <strong>Name:</strong>
+                                      <div class="text-dark">{{ enquiry.customer_name|default:'N/A' }}</div>
+                                    </div>
+                                    <div class="mb-2">
+                                      <strong>Email:</strong>
+                                      <div>
+                                        {% if enquiry.customer_email %}
+                                          <a href="mailto:{{ enquiry.customer_email }}" class="text-decoration-none">{{ enquiry.customer_email }}</a>
+                                        {% else %}
+                                          <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <strong>Mobile:</strong>
+                                      <div>
+                                        {% if enquiry.customer_mobile %}
+                                          <a href="tel:{{ enquiry.customer_mobile }}" class="text-decoration-none">{{ enquiry.customer_mobile }}</a>
+                                        {% else %}
+                                          <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="col-md-6">
+                                <div class="card mb-3">
+                                  <div class="card-header bg-light">
+                                    <h6 class="mb-0">Enquiry Details</h6>
+                                  </div>
+                                  <div class="card-body">
+                                    <div class="mb-2">
+                                      <strong>Source:</strong>
+                                      <div>
+                                        {% if enquiry.DataSource %}
+                                          <span class="badge bg-info">{{ enquiry.DataSource.DataSourceName }}</span>
+                                        {% else %}
+                                          <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                      </div>
+                                    </div>
+									<div class="mb-2">
+									  <strong>Budget:</strong>
+									  <div>{{ enquiry.customer_budget|default:"N/A" }}</div>
+									</div>
+
+									<div class="mb-2">
+									  <strong>Preference:</strong>
+									  <div>
+										{{ enquiry.preference }}
+										{% if enquiry.other_preference %}
+										  ({{ enquiry.other_preference }})
+										{% endif %}
+									  </div>
+									</div>
+
+
+                  <div class="mb-2">
+									  <strong>Remarks:</strong>
+									  <div class="text-muted">{{ enquiry.remarks|default:"—" }}</div>
+									</div>
+                                    <div class="mb-2">
+                                      <strong>Created By:</strong>
+                                      <div>
+                                        {% if enquiry.CreatedBy %}
+                                          <span class="badge bg-light text-dark">{{ enquiry.CreatedBy.UserName }}</span>
+                                        {% else %}
+                                          <span class="text-muted">System</span>
+                                        {% endif %}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <strong>Created:</strong>
+                                      <div class="text-muted">{{ enquiry.CreatedTs|date:'d M Y, H:i' }}</div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {% if enquiry.customer_email or enquiry.customer_mobile %}
+                              <div class="card">
+                                <div class="card-header bg-light">
+                                  <h6 class="mb-0">Quick Actions</h6>
+                                </div>
+                                <div class="card-body">
+                                  <div class="d-flex gap-2">
+                                    {% if enquiry.customer_email %}
+                                      <a href="mailto:{{ enquiry.customer_email }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-envelope me-1"></i> Send Email</a>
+                                    {% endif %}
+                                    {% if enquiry.customer_mobile %}
+                                      <a href="https://wa.me/{{ enquiry.customer_mobile }}" target="_blank" class="btn btn-outline-success btn-sm"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a>
+                                      <a href="tel:{{ enquiry.customer_mobile }}" class="btn btn-outline-info btn-sm"><i class="bi bi-telephone me-1"></i> Call</a>
+                                    {% endif %}
+                                  </div>
+                                </div>
+                              </div>
+                            {% endif %}
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <a href="{% url 'core:edit_direct_enquiry' enquiry.id %}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit Enquiry</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <tr>
+                      <!--<td class="text-center">
+                        <span class="badge bg-light text-dark">{{ enquiry.id }}</span>
+                      </td>-->
+                      <td>
+                        <div class="fw-semibold">{{ enquiry.customer_name|default:'N/A' }}</div>
+                      </td>
+                      <td>
+                       
+                          {% if enquiry.customer_email %}
+                            <a href="mailto:{{ enquiry.customer_email }}" class="text-decoration-none text-primary small mb-1" style="padding:5px !important"><i class="bi bi-envelope me-1"></i></a>
+                          {% endif %}
+                          {% if enquiry.customer_mobile %}
+						  <a href="https://wa.me/{{ enquiry.customer_mobile }}" target="_blank"  class="text-decoration-none text-success small" style="padding:5px !important"><i class="bi bi-whatsapp me-1"></i></a>
+                            <a href="tel:{{ enquiry.customer_mobile }}" class="text-decoration-none text-success small" style="padding:5px !important"><i class="bi bi-telephone me-1"></i></a>
+                          {% endif %}
+                        
+                      </td>
+					  <td>
+					  {% if enquiry.customer_budget %}
+						<span class="fw-semibold text-success">
+						  ₹ {{ enquiry.customer_budget }}
+						</span>
+					  {% else %}
+						<span class="text-muted small">N/A</span>
+					  {% endif %}
+					</td>
+					<td>
+					  {% if enquiry.preference %}
+						<span class="badge bg-warning text-dark">
+						  {{ enquiry.preference }}
+						</span>
+
+						{% if enquiry.preference == 'Other' and enquiry.other_preference %}
+						  <div class="small text-muted">
+							{{ enquiry.other_preference|truncatechars:15 }}
+						  </div>
+						{% endif %}
+					  {% else %}
+						<span class="text-muted small">N/A</span>
+					  {% endif %}
+					</td>
+
+          				<td>
+                    {% if enquiry.transaction_type %}
+                      <span class="badge bg-primary">{{ enquiry.transaction_type }}</span>
+                    {% else %}
+                      <span class="text-muted small">N/A</span>
+                    {% endif %}
+                  </td>
+                      <td>
+                        {% if enquiry.DataSource %}
+                          <span class="badge bg-info">{{ enquiry.DataSource.DataSourceName|truncatechars:15 }}</span>
+                        {% else %}
+                          <span class="badge bg-secondary">No Source</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if enquiry.CreatedBy %}
+                          <div class="d-flex align-items-center">
+                            <div class="user-avatar-sm me-2">
+                              <i class="bi bi-person"></i>
+                            </div>
+                            <span>{{ enquiry.CreatedBy.UserName|truncatechars:10 }}</span>
+                          </div>
+                        {% else %}
+                          <span class="text-muted small">System</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="small">
+                          <div>{{ enquiry.CreatedTs|date:'d M Y' }}</div>
+                          <div class="text-muted">{{ enquiry.CreatedTs|date:'H:i' }}</div>
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <div class="btn-group" role="group">
+                          <a href="{% url 'core:edit_direct_enquiry' enquiry.id %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                          <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewModal{{ enquiry.id }}" title="View Details"><i class="bi bi-eye"></i></button>
+                                {% if user.UserRole.CanAccessMaster %}
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ enquiry.id }}" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                {% endif %}
+                        
+                        </div>
+                      </td>
+                    </tr>
+                      {% if user.UserRole.CanAccessMaster %}
+                      <div class="modal fade" id="deleteModal{{ enquiry.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                              <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                              <p>Are you sure you want to delete the enquiry for <strong>{{ enquiry.customer_name|default:"this customer" }}</strong>?</p>
+                              <p class="text-muted small mb-0">This action can be reversed by an admin if needed.</p>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                              <form method="post" action="{% url 'core:admin_delete_record' 'direct-enquiry' enquiry.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                  <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {% endif %}
+
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+			{% if enquiries.has_other_pages %}
+			<nav class="mt-3">
+			  <ul class="pagination pagination-sm justify-content-end">
+
+				{% if enquiries.has_previous %}
+				  <li class="page-item">
+					<a class="page-link"
+					   href="?page={{ enquiries.previous_page_number }}{% if active_data_source %}&data_source={{ active_data_source }}{% endif %}">
+					  Previous
+					</a>
+				  </li>
+				{% else %}
+				  <li class="page-item disabled">
+					<span class="page-link">Previous</span>
+				  </li>
+				{% endif %}
+
+				{% for num in enquiries.paginator.page_range %}
+				  {% if enquiries.number == num %}
+					<li class="page-item active">
+					  <span class="page-link">{{ num }}</span>
+					</li>
+				  {% elif num > enquiries.number|add:'-2' and num < enquiries.number|add:'2' %}
+					<li class="page-item">
+					  <a class="page-link"
+						 href="?page={{ num }}{% if active_data_source %}&data_source={{ active_data_source }}{% endif %}">
+						{{ num }}
+					  </a>
+					</li>
+				  {% endif %}
+				{% endfor %}
+
+				{% if enquiries.has_next %}
+				  <li class="page-item">
+					<a class="page-link"
+					   href="?page={{ enquiries.next_page_number }}{% if active_data_source %}&data_source={{ active_data_source }}{% endif %}">
+					  Next
+					</a>
+				  </li>
+				{% else %}
+				  <li class="page-item disabled">
+					<span class="page-link">Next</span>
+				  </li>
+				{% endif %}
+
+			  </ul>
+			</nav>
+			{% endif %}
+
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <i class="bi bi-person-x"></i>
+              </div>
+              <h4 class="text-muted mb-3">No Direct Enquiries Found</h4>
+              <p class="text-muted mb-4">Get started by adding your first direct enquiry.</p>
+              <a href="{% url 'core:add_direct_enquiry' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Add First Enquiry</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0 text-muted">
+              <i class="bi bi-c-circle me-1"></i> 2019-2025. All rights reserved.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <p class="mb-0 text-muted">
+              <i class="bi bi-building me-1"></i>Powered By AINextTech LLP
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Sidebar Toggle
+    const sidebar = document.getElementById('sidebar')
+    const mainContent = document.getElementById('main-content')
+    const sidebarToggle = document.getElementById('sidebarToggle')
+    const sidebarOverlay = document.querySelector('.sidebar-overlay')
+    
+    // Toggle sidebar on button click
+    sidebarToggle.addEventListener('click', function () {
+      if (window.innerWidth < 992) {
+        sidebar.classList.toggle('show')
+        sidebarOverlay.classList.toggle('show')
+      } else {
+        sidebar.classList.toggle('collapsed')
+        mainContent.classList.toggle('expanded')
+      }
+    })
+    
+    // Close sidebar when clicking overlay (mobile)
+    sidebarOverlay.addEventListener('click', function () {
+      sidebar.classList.remove('show')
+      sidebarOverlay.classList.remove('show')
+    })
+    
+    // Real-time clock
+    function updateClock() {
+      const now = new Date()
+      const options = {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      }
+      document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options)
+    }
+    setInterval(updateClock, 1000)
+    updateClock()
+    
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function () {
+      var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+      var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+      })
+    
+      // Search functionality
+      const searchInput = document.querySelector('.search-box input')
+      if (searchInput) {
+        searchInput.addEventListener('keyup', function (e) {
+          if (e.key === 'Enter') {
+            const searchTerm = this.value.toLowerCase()
+            const rows = document.querySelectorAll('tbody tr')
+    
+            rows.forEach((row) => {
+              const text = row.textContent.toLowerCase()
+              if (text.includes(searchTerm)) {
+                row.style.display = ''
+              } else {
+                row.style.display = 'none'
+              }
+            })
+          }
+        })
+      }
+    })
+    
+    // Additional CSS for user avatar in table
+    const style = document.createElement('style')
+    style.textContent = `
+            .user-avatar-sm {
+                width: 28px;
+                height: 28px;
+                background: var(--sky-blue);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.9rem;
+                color: white;
+            }
+            
+            .table tbody tr {
+                transition: all 0.2s ease;
+            }
+            
+            .table tbody tr:hover {
+                background-color: rgba(14, 165, 233, 0.05);
+            }
+        `
+    document.head.appendChild(style)
+  </script>
+{% endblock %}

@@ -1,0 +1,9 @@
+Go TO Folder
+example: C:\RealEstateCRM>
+python -m venv venv
+venv\Scripts\activate.bat
+pip install -r requirementspyextension.txt
+pip install -r requirements.txt
+python manage.py check
+change settings.py under CRM
+(venv) C:\RealEstateCRM>python manage.py runserver 0.0.0.0:8001

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block app_title %}CRM{% endblock %}{% block page_title %}Home{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include "core/includes/header.html" %}
+<div class="container-fluid mt-3">
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-4 text-center">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title text-dark"><i class="bi bi-floppy"></i></h5>
+                    <p class="card-text">Action Succeeded.</p>
+                    {% if next_url %}
+                    <a href="{{ next_url }}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% elif arg5 %}
+                    <a href="{% url strpath arg1 arg2 arg3 arg4 arg5 %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% elif arg4 %}
+                    <a href="{% url strpath arg1 arg2 arg3 arg4 %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% elif arg3 %}
+                    <a href="{% url strpath arg1 arg2 arg3 %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% elif arg2 %}
+                    <a href="{% url strpath arg1 arg2 %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% elif arg1 %}
+                    <a href="{% url strpath arg1 %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% else %}
+                    <a href="{% url strpath %}" class="btn btn-dark bg-gradient btn-sm"
+                        role="button">&nbsp;&nbsp;Ok&nbsp;&nbsp;</a>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4"></div>
+    </div>
+</div>
+{% include "core/includes/footer.html" %}
+{% endblock %}
+{% block OtherJQueryScript %}{% endblock %}

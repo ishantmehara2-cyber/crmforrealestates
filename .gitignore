@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+staticfiles/
+appstatic/
+.idea/
+*.sql
+*.csv
+*.xlsx
+token.json
+credentials/
+db.sqlite3

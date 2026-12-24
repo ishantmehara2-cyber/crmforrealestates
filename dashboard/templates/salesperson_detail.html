@@ -1,0 +1,1023 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block app_title %}
+Salesperson Dashboard - {{ salesperson.UserName }}
+{% endblock %}
+
+{% block page_title %}
+Salesperson Dashboard
+{% endblock %}
+
+{% block app_css_files %}
+<style>
+    :root {
+        --sky-blue: #0ea5e9;
+        --sky-blue-light: #7dd3fc;
+        --sky-blue-dark: #0369a1;
+        --sky-blue-bg: #f0f9ff;
+        --navy-dark: #1e293b;
+        --gray-light: #f8fafc;
+        --text-dark: #334155;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --info-blue: #3b82f6;
+        --danger-red: #ef4444;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--sky-blue-bg);
+        color: var(--text-dark);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles */
+    #sidebar {
+        background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sky-blue-dark) 100%);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    #sidebar.collapsed {
+        width: 80px;
+    }
+
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+        display: none !important;
+    }
+
+    #sidebar.collapsed .nav-item {
+        justify-content: center !important;
+        padding: 0.75rem !important;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--success-green);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+    }
+
+    .sidebar-brand-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+        overflow-y: auto;
+        height: calc(100vh - 200px);
+    }
+
+    .nav-item {
+        margin: 0.25rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 0.75rem 1rem;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .nav-item.active {
+        background: var(--sky-blue);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-link:hover {
+        color: white !important;
+    }
+
+    .nav-icon {
+        font-size: 1.2rem;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .nav-item-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    /* Main Content Area */
+    #main-content {
+        margin-left: 260px;
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+    }
+
+    #main-content.expanded {
+        margin-left: 80px;
+    }
+
+    /* Top Header */
+    .top-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        color: var(--sky-blue);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--sky-blue-bg);
+    }
+
+    /* Status Bar */
+    .status-bar {
+        background: linear-gradient(90deg, var(--navy-dark), var(--sky-blue-dark));
+        color: white;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.9rem;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: var(--success-green);
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    /* Dashboard Cards */
+    .dashboard-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.1);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header-dashboard {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.25rem 1.5rem;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    /* Stats Cards Enhanced */
+    .stat-card {
+        border-left: 4px solid;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .stat-card-primary { border-color: var(--sky-blue); }
+    .stat-card-success { border-color: var(--success-green); }
+    .stat-card-warning { border-color: var(--warning-orange); }
+    .stat-card-danger { border-color: var(--danger-red); }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon-primary { 
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(14, 165, 233, 0.2)); 
+        color: var(--sky-blue); 
+    }
+    
+    .stat-icon-success { 
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.2)); 
+        color: var(--success-green); 
+    }
+    
+    .stat-icon-warning { 
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2)); 
+        color: var(--warning-orange); 
+    }
+    
+    .stat-icon-danger { 
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2)); 
+        color: var(--danger-red); 
+    }
+
+    /* Filter Cards */
+    .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Quick Filters */
+    .filter-pill {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 0.5rem 1.25rem;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+    .filter-pill:hover {
+        border-color: var(--sky-blue);
+        background: var(--sky-blue-bg);
+        color: var(--sky-blue-dark);
+    }
+
+    .filter-pill.active {
+        background: var(--sky-blue);
+        color: white;
+        border-color: var(--sky-blue);
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+    }
+
+    /* Badges */
+    .badge-dashboard {
+        padding: 0.4em 0.75em;
+        font-weight: 500;
+        font-size: 0.85em;
+        border-radius: 8px;
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, var(--success-green), #059669);
+        color: white;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, var(--warning-orange), #d97706);
+        color: white;
+    }
+
+    .badge-primary {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+        color: white;
+    }
+
+    .badge-danger {
+        background: linear-gradient(135deg, var(--danger-red), #dc2626);
+        color: white;
+    }
+
+    /* Table Styles */
+    .performance-table {
+        --bs-table-bg: transparent;
+        margin-bottom: 0;
+    }
+
+    .performance-table thead th {
+        background: linear-gradient(180deg, var(--sky-blue-dark), var(--sky-blue));
+        color: white;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .performance-table tbody td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .performance-table tbody tr:hover {
+        background-color: var(--sky-blue-bg);
+    }
+
+    /* Progress Bars */
+    .progress-thin {
+        height: 6px;
+        border-radius: 10px;
+        background-color: #e2e8f0;
+    }
+
+    /* User Profile in Sidebar */
+    .sidebar-user {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--sky-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+        border: 2px solid var(--sky-blue-light);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        #sidebar {
+            transform: translateX(-100%);
+        }
+        
+        #sidebar.show {
+            transform: translateX(0);
+        }
+        
+        #main-content {
+            margin-left: 0 !important;
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .sidebar-overlay.show {
+            display: block;
+        }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--sky-blue-light);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--sky-blue);
+    }
+
+    /* Form Controls */
+    .form-select-sm {
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.3s ease;
+    }
+
+    .form-select-sm:focus {
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        outline: none;
+    }
+
+    /* Action Buttons */
+    .btn-action {
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay"></div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand d-flex align-items-center gap-3">
+        <div class="sidebar-brand-icon">
+            {% if logo %}
+            <img src="{{ logo.url }}" alt="{{ tenant_name }}" style="max-height: 32px; max-width: 32px;">
+            {% else %}
+            <i class="bi bi-building"></i>
+            {% endif %}
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="fw-bold">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estates" }}{% endif %}</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'dashboard:admin_dashboard' %}">
+                <i class="nav-icon bi bi-arrow-left"></i>
+                <span class="nav-item-text">Back to Dashboard</span>
+            </a>
+        </div>
+        
+        <div class="nav-item active">
+            <a class="nav-link" href="#">
+                <i class="nav-icon bi bi-person-circle"></i>
+                <span class="nav-item-text">My Dashboard</span>
+            </a>
+        </div>
+        
+        <!-- Add more navigation items as needed -->
+    </div>
+
+    <!-- User Profile -->
+    <div class="sidebar-user">
+        <div class="d-flex align-items-center gap-3">
+            <div class="user-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="user-info-text">
+                <h6>{{ salesperson.UserName }}</h6>
+                <small>Sales Executive</small>
+            </div>
+            <div class="dropdown ms-auto">
+                <button class="user-dropdown-toggle btn btn-link text-white p-0" type="button" 
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div id="main-content">
+    <!-- Top Header -->
+    <div class="top-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            <h1 class="h1 fw-bold text-dark fs-3">
+                <i class="bi bi-person-badge me-2"></i>Salesperson Dashboard
+            </h1>
+            <span class="badge bg-primary">{{ salesperson.UserName }}</span>
+        </div>
+        
+        <div class="header-actions">
+          
+            <div class="dropdown ms-auto">
+                <button class="user-dropdown-toggle btn btn-link text-white p-0" type="button" 
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-key me-2"></i>Reset Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a></li>
+                </ul>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-filter me-1"></i>Quick Actions
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="?time_filter=today"><i class="bi bi-calendar-day me-2"></i>Today's Leads</a></li>
+                    <li><a class="dropdown-item" href="?status=No Status"><i class="bi bi-exclamation-circle me-2"></i>New Leads</a></li>
+                    <li><a class="dropdown-item" href="?status=Interested"><i class="bi bi-star me-2"></i>Interested Leads</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-primary" href="#"><i class="bi bi-plus-circle me-2"></i>Add New Lead</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar d-flex justify-content-between align-items-center">
+        <div>
+            <span class="status-indicator"></span>
+            <span>Performance Dashboard for <strong>{{ salesperson.UserName }}</strong></span>
+            <span class="ms-3">
+                <i class="bi bi-person me-1"></i>
+                {{ salesperson.Designation|default:"Sales Executive" }}
+            </span>
+        </div>
+        <div>
+            <i class="bi bi-clock me-1"></i>
+            <span id="liveDateTime"></span>
+        </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="content-wrapper">
+        <div class="container-fluid">
+            <!-- Summary Stats Cards -->
+            <div class="row g-4 my-3">
+                <!-- Total Leads Card -->
+                <div class="col-xl-3 col-lg-6">
+                    <div class="stat-card stat-card-primary">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2">TOTAL LEADS</h6>
+                                <h2 class="fw-bold mb-2">{{ total_leads|intcomma }}</h2>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted small">Attended:</span>
+                                    <span class="ms-2 fw-medium">{{ total_attended }}</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon stat-icon-primary">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress progress-thin">
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     style="width: {% widthratio total_attended total_leads 100 %}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmed Leads Card -->
+                <div class="col-xl-3 col-lg-6">
+                    <div class="stat-card stat-card-success">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2">CONFIRMED</h6>
+                                <h2 class="fw-bold mb-2 text-success">{{ status_counts.confirm|intcomma }}</h2>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted small">Value:</span>
+                                    <span class="ms-2 fw-medium">₹{{ total_confirm_value|floatformat:0|intcomma }}</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon stat-icon-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress progress-thin">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {% widthratio status_counts.confirm total_leads 100 %}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interested Leads Card -->
+                <div class="col-xl-3 col-lg-6">
+                    <div class="stat-card stat-card-warning">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2">INTERESTED</h6>
+                                <h2 class="fw-bold mb-2 text-warning">{{ status_counts.interested|intcomma }}</h2>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted small">Conversion:</span>
+                                    <span class="ms-2 fw-medium">{% widthratio status_counts.interested total_leads 100 %}%</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon stat-icon-warning">
+                                <i class="bi bi-emoji-smile-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress progress-thin">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     style="width: {% widthratio status_counts.interested total_leads 100 %}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Status Leads Card -->
+                <div class="col-xl-3 col-lg-6">
+                    <div class="stat-card stat-card-danger">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2"></h6>
+                                <h2 class="fw-bold mb-2 text-danger">{{ status_counts.no_status|intcomma }}</h2>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted small">Pending Follow-up</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon stat-icon-danger">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress progress-thin">
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                     style="width: {% widthratio status_counts.no_status total_leads 100 %}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="row mt-2">
+                <div class="col-12">
+                    <div class="filter-card mb-4">
+                        <h6 class="fw-semibold mb-3"><i class="bi bi-funnel me-2"></i>Filter Leads</h6>
+                        <div class="row g-3">
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small">Data Source</label>
+                                <select class="form-select form-select-sm" onchange="window.location.href='?data_source='+encodeURIComponent(this.value)">
+                                    <option value="">All Sources</option>
+                                    {% for item in data_source_counts %}
+                                    <option value="{{ item.DataSource__DataSourceName|default:'Unknown' }}" 
+                                            {% if item.DataSource__DataSourceName|default:'Unknown' == active_data_source %}selected{% endif %}>
+                                        {{ item.DataSource__DataSourceName|default:"Unknown" }} ({{ item.total_leads }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small">Lead Status</label>
+                                <select class="form-select form-select-sm" onchange="window.location.href='?status='+encodeURIComponent(this.value)">
+                                    <option value="">All Status</option>
+                                    <option value="No Status" {% if status_filter == 'No Status' %}selected{% endif %}>No Status</option>
+                                    <option value="Attempt" {% if status_filter == 'Attempt' %}selected{% endif %}>Attempted</option>
+                                    <option value="Interested" {% if status_filter == 'Interested' %}selected{% endif %}>Interested</option>
+                                    <option value="Confirm" {% if status_filter == 'Confirm' %}selected{% endif %}>Confirmed</option>
+                                    <option value="Whatsapp Done" {% if status_filter == 'Whatsapp Done' %}selected{% endif %}>WhatsApp Done</option>
+                                    <option value="Mail Done" {% if status_filter == 'Mail Done' %}selected{% endif %}>Mail Done</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small">Quick Filter</label>
+                                <select class="form-select form-select-sm" onchange="window.location.href='?filter='+encodeURIComponent(this.value)">
+                                    <option value="">All Filters</option>
+                                    <option value="interested" {% if active_filter == 'interested' %}selected{% endif %}>Interested Only</option>
+                                    <option value="confirm" {% if active_filter == 'confirm' %}selected{% endif %}>Confirmed Only</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small">Time Period</label>
+                                <select class="form-select form-select-sm" onchange="window.location.href='?time_filter='+encodeURIComponent(this.value)">
+                                    <option value="">All Time</option>
+                                    <option value="today" {% if time_filter == 'today' %}selected{% endif %}>Today</option>
+                                    <option value="last_2_days" {% if time_filter == 'last_2_days' %}selected{% endif %}>Last 2 Days</option>
+                                    <option value="last_7_days" {% if time_filter == 'last_7_days' %}selected{% endif %}>Last 7 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Status Filters -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="?" class="filter-pill {% if not active_filter and not status_filter %}active{% endif %}">
+                            All Leads ({{ total_leads }})
+                        </a>
+                        <a href="?status=No Status" class="filter-pill {% if status_filter == 'No Status' %}active{% endif %}">
+                            <i class="bi bi-exclamation-circle me-1"></i> ({{ status_counts.no_status }})
+                        </a>
+                        <a href="?status=Attempt" class="filter-pill {% if status_filter == 'Attempt' %}active{% endif %}">
+                            <i class="bi bi-telephone me-1"></i>Attempted ({{ status_counts.attempt }})
+                        </a>
+                        <a href="?status=Interested" class="filter-pill {% if status_filter == 'Interested' %}active{% endif %}">
+                            <i class="bi bi-star me-1"></i>Interested ({{ status_counts.interested }})
+                        </a>
+                        <a href="?status=Confirm" class="filter-pill {% if status_filter == 'Confirm' %}active{% endif %}">
+                            <i class="bi bi-check-circle me-1"></i>Confirmed ({{ status_counts.confirm }})
+                        </a>
+                        <a href="?status=Whatsapp Done" class="filter-pill {% if status_filter == 'Whatsapp Done' %}active{% endif %}">
+                            <i class="bi bi-whatsapp me-1"></i>WhatsApp ({{ status_counts.whatsapp_done }})
+                        </a>
+                        <a href="?status=Mail Done" class="filter-pill {% if status_filter == 'Mail Done' %}active{% endif %}">
+                            <i class="bi bi-envelope me-1"></i>Email ({{ status_counts.mail_done }})
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Type Breakdown -->
+            <div class="row g-3 my-1">
+                <div class="col-12">
+                    <div class="card dashboard-card">
+                        <div class="card-header-dashboard">
+                            <h6 class="card-title mb-0"><i class="bi bi-arrow-left-right me-2"></i>Leads by Transaction Type</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 text-center">
+                                <div class="col-md-3">
+                                    <div class="p-3 rounded" style="background: rgba(14,165,233,0.08);">
+                                        <div class="fs-4 fw-bold text-primary">{{ transaction_type_summary.Sale|intcomma }}</div>
+                                        <small class="text-muted">Sale</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 rounded" style="background: rgba(16,185,129,0.08);">
+                                        <div class="fs-4 fw-bold text-success">{{ transaction_type_summary.Rent|intcomma }}</div>
+                                        <small class="text-muted">Rent</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 rounded" style="background: rgba(245,158,11,0.08);">
+                                        <div class="fs-4 fw-bold text-warning">{{ transaction_type_summary.RentSale|intcomma }}</div>
+                                        <small class="text-muted">Rent+Sale</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 rounded" style="background: rgba(59,130,246,0.08);">
+                                        <div class="fs-4 fw-bold text-info">{{ transaction_type_summary.Lease|intcomma }}</div>
+                                        <small class="text-muted">Lease</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card dashboard-card">
+                        <div class="card-header-dashboard d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0"><i class="bi bi-list-check me-2"></i>Assigned Leads</h6>
+                                <small class="text-muted">Total: {{ assigned_alpha_data.count }} leads</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if active_data_source %}
+                                <span class="badge badge-primary">{{ active_data_source }}</span>
+                                {% endif %}
+                                {% if status_filter %}
+                                <span class="badge {% if status_filter == 'Confirm' %}badge-success
+                                              {% elif status_filter == 'Interested' %}badge-warning
+                                              {% elif status_filter == 'No Status' %}badge-danger
+                                              {% else %}bg-secondary{% endif %}">
+                                    {{ status_filter }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table performance-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="small ps-4">#</th>
+                                            <th class="small">Customer</th>
+                                            <th class="small">Contact</th>
+                                            <th class="small">Email</th>
+                                            <th class="small">Data Source</th>
+                                            <th class="small">Preference</th>
+                                            <th class="small">Rent/Sale</th>
+                                            <th class="small">Last Modified</th>
+                                            <th class="small">Status</th>
+                                            <th class="small">Confirm Value</th>
+                                            <th class="small pe-4">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for data in assigned_alpha_data %}
+                                        <tr>
+                                            <td class="small ps-4">{{ forloop.counter }}</td>
+                                            <td class="small">
+                                                <strong>{{ data.customer_name|default:"-" }}</strong>
+                                            </td>
+                                            <td class="small">
+                                                {% if data.customer_mobile %}
+                                                
+                                                    <a href="tel:{{ data.customer_mobile }}"><i class="bi bi-telephone me-1"></i>{{ data.customer_mobile }}</a>
+                                                
+                                                {% else %}
+                                                -
+                                                {% endif %}
+                                            </td>
+                                            <td class="small">
+                                                {% if data.customer_email %}
+                                                <small>{{ data.customer_email|truncatechars:20 }}</small>
+                                                {% else %}
+                                                -
+                                                {% endif %}
+                                            </td>
+                                            <td class="small">{{ data.data_source_name|default:"-" }}</td>
+                                            <td class="small">								{{ data.customer_preference }}
+								{% if data.customer_preference == "Other" %}
+									({{ data.preference_other }})
+								{% endif %}</td>
+                                            <td class="small">{{ data.customer_transaction_type|default:"-" }}</td>
+                                            <td class="small">{{ data.ModifiedTs|date:"d M Y H:i" }}</td>
+                                            <td class="small">
+                                                {% if data.latest_status_text %}
+                                                <span class="badge-dashboard {% if data.latest_status_text == 'Confirm' %}badge-success
+                                                           {% elif data.latest_status_text == 'Interested' %}badge-warning
+                                                           {% elif data.latest_status_text == 'No Status' %}badge-danger
+                                                           {% else %}bg-secondary{% endif %}">
+                                                    {{ data.latest_status_text }}
+                                                </span>
+                                                {% else %}
+                                                <span class="badge-dashboard badge-danger">No Status</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="small">
+                                                {% if data.latest_confirm_value %}
+                                                <span class="badge-dashboard badge-success">
+                                                    <i class="bi bi-currency-rupee me-1"></i>{{ data.latest_confirm_value|floatformat:0|intcomma }}
+                                                </span>
+                                                {% else %}
+                                                -
+                                                {% endif %}
+                                            </td>
+                                            <td class="small pe-4">
+                                                <a href="{% url 'core:assignment_detail' data.id %}" 
+                                                   class="btn btn-sm btn-outline-primary btn-action">
+                                                    <i class="bi bi-eye me-1"></i>View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-5">
+                                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                                <p class="mt-2 text-muted">No assignments found.</p>
+                                                {% if active_filter or status_filter or time_filter %}
+                                                <a href="?" class="btn btn-sm btn-primary mt-2">Clear Filters</a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-4 py-3" style="background: white; border-top: 1px solid #e2e8f0;">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2019-2025, . All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-building me-1"></i>IMK InfoTech • Sales Dashboard
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+    
+    sidebarToggle.addEventListener('click', function() {
+        if (window.innerWidth < 992) {
+            sidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+        } else {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+    });
+    
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('show');
+        sidebarOverlay.classList.remove('show');
+    });
+    
+    // Real-time Clock
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        };
+        document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof bootstrap !== 'undefined') {
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+        
+        // Initialize DataTable if needed
+        if (typeof $ !== 'undefined' && $.fn.DataTable) {
+            $('.performance-table').DataTable({
+                pageLength: 25,
+                responsive: true,
+                ordering: true,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search leads..."
+                },
+                dom: '<"row"<"col-md-6"l><"col-md-6"f>>rt<"row"<"col-md-6"i><"col-md-6"p>>'
+            });
+        }
+    });
+</script>
+{% endblock %}

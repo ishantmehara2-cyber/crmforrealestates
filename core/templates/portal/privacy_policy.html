@@ -1,0 +1,351 @@
+{% extends "portal/base.html" %}
+{% load static %}
+{% block title %}Privacy Policy — {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}{% endblock %}
+
+{% block extra_css %}
+/* ============================================
+   Trimurti Estate — Privacy Policy page styles
+   ============================================ */
+
+.privacy-policy-page {
+  --pp-bg: #FBFAF7;
+  --pp-ink: #262420;
+  --pp-ink-soft: #55524B;
+  --pp-hairline: #E2DDD1;
+  --pp-accent: #1F3D2E;      /* deep estate green, echoes "trust" positioning */
+  --pp-accent-gold: #A8863F; /* warm brass, used sparingly */
+  --pp-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --pp-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  background: var(--pp-bg);
+  color: var(--pp-ink);
+  font-family: var(--pp-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  padding: 0;
+}
+
+.privacy-policy-page * {
+  box-sizing: border-box;
+}
+
+/* ---------- Shell ---------- */
+
+.pp-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 72px 24px 96px;
+}
+
+/* ---------- Hero / header block ---------- */
+
+.pp-eyebrow {
+  display: block;
+  font-family: var(--pp-sans);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pp-accent-gold);
+  margin-bottom: 18px;
+}
+
+.privacy-policy-page h1 {
+  font-family: var(--pp-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--pp-accent);
+  margin: 0 0 12px;
+}
+
+.pp-meta {
+  font-size: 14px;
+  color: var(--pp-ink-soft);
+  margin: 0 0 8px;
+}
+
+.pp-meta strong {
+  color: var(--pp-ink);
+}
+
+.pp-intro {
+  font-size: 17px;
+  color: var(--pp-ink-soft);
+  max-width: 62ch;
+  margin: 28px 0 0;
+}
+
+.pp-divider {
+  border: none;
+  border-top: 1px solid var(--pp-hairline);
+  margin: 48px 0;
+}
+
+/* ---------- Sections ---------- */
+
+.pp-section {
+  margin: 0 0 44px;
+  padding-left: 56px;
+  position: relative;
+}
+
+.pp-section-number {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pp-hairline);
+  border-radius: 50%;
+  font-family: var(--pp-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--pp-accent);
+  background: #fff;
+}
+
+.privacy-policy-page h2 {
+  font-family: var(--pp-serif);
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--pp-ink);
+  margin: 0 0 14px;
+}
+
+.privacy-policy-page h2 em {
+  color: var(--pp-accent);
+  font-style: italic;
+}
+
+.privacy-policy-page p {
+  margin: 0 0 14px;
+  color: var(--pp-ink-soft);
+}
+
+.privacy-policy-page p strong {
+  color: var(--pp-ink);
+  font-weight: 600;
+}
+
+.privacy-policy-page ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.privacy-policy-page li {
+  margin-bottom: 8px;
+  color: var(--pp-ink-soft);
+}
+
+.privacy-policy-page li strong {
+  color: var(--pp-ink);
+}
+
+/* ---------- Contact block ---------- */
+
+.pp-contact-card {
+  background: #fff;
+  border: 1px solid var(--pp-hairline);
+  border-left: 3px solid var(--pp-accent);
+  padding: 22px 26px;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+.pp-contact-card strong {
+  font-family: var(--pp-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--pp-accent);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pp-contact-card a {
+  color: var(--pp-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.pp-contact-card a:hover,
+.pp-contact-card a:focus-visible {
+  border-bottom-color: var(--pp-accent);
+}
+
+.privacy-policy-page a:focus-visible,
+.pp-contact-card a:focus-visible {
+  outline: 2px solid var(--pp-accent-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .pp-shell {
+    padding: 48px 18px 72px;
+  }
+
+  .privacy-policy-page h1 {
+    font-size: 32px;
+  }
+
+  .pp-section {
+    padding-left: 0;
+  }
+
+  .pp-section-number {
+    position: static;
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privacy-policy-page * {
+    transition: none !important;
+  }
+}
+{% endblock %}
+
+{% block content %}
+<div class="privacy-policy-page">
+  <div class="pp-shell">
+
+    <span class="pp-eyebrow">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}</span>
+    <h1>Privacy Policy</h1>
+    <p class="pp-meta">Last updated: <strong>{{ last_updated|default:"[Insert Date]" }}</strong></p>
+
+    <p class="pp-intro">
+      {% if tenant %}{{ tenant.CompanyName }}{% else %}Trimurti Estate{% endif %} ("we," "us," "our") operates this site as a real estate
+      marketing and advisory platform serving clients. This Privacy Policy
+      explains what information we collect, how we use it, and the choices you have. By using the
+      Site or contacting us through it, you agree to the practices described here.
+    </p>
+
+    <hr class="pp-divider">
+
+    <div class="pp-section">
+      <span class="pp-section-number">01</span>
+      <h2>Information We <em>Collect</em></h2>
+
+      <p><strong>a) Information you give us directly</strong></p>
+      <ul>
+        <li>Name, phone number, and email address (via enquiry forms, callback requests, or WhatsApp)</li>
+        <li>Budget range, preferred locality, and property type/transaction preferences (sale, rent, lease)</li>
+        <li>Any additional details you share when discussing your requirements with our advisors</li>
+      </ul>
+
+      <p><strong>b) Information collected automatically</strong></p>
+      <ul>
+        <li>IP address, browser type, device information, and pages visited</li>
+        <li>Cookies and similar tracking technologies used for site analytics and improving user experience (see Section 5)</li>
+      </ul>
+
+      <p><strong>c) Information from third parties</strong></p>
+      <ul>
+        <li>If you are referred to us by a developer, broker partner, or existing client, we may receive your basic contact details and property interest from them.</li>
+      </ul>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">02</span>
+      <h2>How We <em>Use</em> Your Information</h2>
+      <p>We use the information collected to:</p>
+      <ul>
+        <li>Respond to property enquiries and match you with suitable listings</li>
+        <li>Contact you by phone, email, or WhatsApp regarding properties, site visits, or follow-ups</li>
+        <li>Share your requirements with relevant developers or property owners so they (or we, on their behalf) can get in touch about a specific listing</li>
+        <li>Verify RERA registration details and ensure listing authenticity</li>
+        <li>Improve our Site, services, and marketing communications</li>
+        <li>Comply with legal and regulatory obligations, including under the Real Estate (Regulation and Development) Act, 2016 (RERA)</li>
+      </ul>
+      <p>We do not sell your personal information to unrelated third parties.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">03</span>
+      <h2>Sharing of <em>Information</em></h2>
+      <p>We may share your information with:</p>
+      <ul>
+        <li><strong>Developers/property owners/sellers</strong> whose listings you have enquired about</li>
+        <li><strong>Service providers</strong> who help us operate the Site (e.g., hosting, analytics, CRM, communication tools), bound by confidentiality obligations</li>
+        <li><strong>Legal or government authorities</strong>, where required by law, regulation, or valid legal process</li>
+      </ul>
+      <p>We do not share your data with third parties for their independent marketing purposes without your consent.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">04</span>
+      <h2>Data <em>Retention</em></h2>
+      <p>We retain your personal information for as long as necessary to fulfil the purposes described in this policy, maintain business records, and comply with applicable legal, accounting, or reporting requirements. You may request deletion of your data at any time (see Section 7).</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">05</span>
+      <h2>Cookies and <em>Tracking</em></h2>
+      <p>Our Site may use cookies and similar technologies to:</p>
+      <ul>
+        <li>Remember your search preferences (location, property type, transaction type)</li>
+        <li>Understand how visitors use the Site (via analytics tools)</li>
+        <li>Improve load times and site performance</li>
+      </ul>
+      <p>You can control or disable cookies through your browser settings. Disabling cookies may affect some Site features.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">06</span>
+      <h2>Data <em>Security</em></h2>
+      <p>We take reasonable technical and organisational measures to protect your personal information from unauthorised access, alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure, and we cannot guarantee absolute security.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">07</span>
+      <h2>Your <em>Rights</em></h2>
+      <p>Depending on applicable law (including India's Digital Personal Data Protection Act, 2023), you may have the right to:</p>
+      <ul>
+        <li>Access the personal information we hold about you</li>
+        <li>Request correction of inaccurate or incomplete information</li>
+        <li>Request deletion of your personal information</li>
+        <li>Withdraw consent for future communications (opt out of calls, emails, or WhatsApp messages)</li>
+        <li>Lodge a grievance regarding how your data is handled</li>
+      </ul>
+      <p>To exercise any of these rights, contact us using the details in Section 10.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">08</span>
+      <h2>Third-Party <em>Links</em></h2>
+      <p>Our Site may contain links to third-party websites (e.g., WhatsApp, developer sites, social media). We are not responsible for the privacy practices or content of these external sites. We encourage you to review their privacy policies separately.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">09</span>
+      <h2>Children's <em>Privacy</em></h2>
+      <p>Our Site and services are intended for individuals who are at least 18 years old. We do not knowingly collect personal information from minors.</p>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">10</span>
+      <h2>Contact <em>Us</em></h2>
+      <p>If you have questions about this Privacy Policy or wish to exercise your data rights, please contact us:</p>
+      <div class="pp-contact-card">
+        <strong>{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}</strong>
+        {% if address %}{{ address }}<br>{% endif %}
+        Phone: <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}">{% if contact_phone %}{{ contact_phone }}{% else %}+91 90826 41411{% endif %}</a><br>
+        Email: <a href="mailto:{% if contact_email %}{{ contact_email }}{% else %}hello@trimurtiestate.com{% endif %}">{% if contact_email %}{{ contact_email }}{% else %}hello@trimurtiestate.com{% endif %}</a>
+      </div>
+    </div>
+
+    <div class="pp-section">
+      <span class="pp-section-number">11</span>
+      <h2>Changes to This <em>Policy</em></h2>
+      <p>We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. The "Last updated" date at the top will indicate when the policy was last revised. Continued use of the Site after changes are posted constitutes acceptance of the updated policy.</p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

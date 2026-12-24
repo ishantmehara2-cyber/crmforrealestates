@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/brand/favicon.ico' %}">
+    <title>
+      {% block app_title %}{% endblock %}  {% block page_title %}{% endblock %} | 
+    </title>
+
+    <link href="{% static '/bootstrap-5-3-6/dist/custom-css/custom_bootstrap.css' %}" rel="stylesheet">
+    <script src="{% static '/popperjs-2-11-8/dist/umd/popper.min.js' %}"></script>
+    <script src="{% static '/bootstrap-5-3-6/dist/js/bootstrap.bundle.min.js' %}"></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <!-- DataTables Bootstrap 5 CSS -->
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+  <!-- jQuery and DataTables JS -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+  <!-- Global Responsive Layout Fix -->
+  <style>
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+    #main-content {
+      margin-left: 260px !important;
+      width: calc(100% - 260px) !important;
+      max-width: calc(100% - 260px) !important;
+      transition: all 0.3s ease;
+      min-height: 100vh;
+      box-sizing: border-box !important;
+    }
+    #main-content.expanded {
+      margin-left: 80px !important;
+      width: calc(100% - 80px) !important;
+      max-width: calc(100% - 80px) !important;
+    }
+    @media (max-width: 992px) {
+      #main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+
+    {% block app_css_files %}
+    {% endblock %}
+
+    {% block app_js_files %}
+    {% endblock %}
+	<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+  </head>
+  <body>
+    {% block page_content %}
+    {% endblock %}
+
+
+    {% block OtherJQueryScript %}
+    {% endblock %}
+    
+  </body>
+</html>

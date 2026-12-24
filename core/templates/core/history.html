@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}{% block page_title %}Topic{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container">
+  <div class="text-center mb-3 border-bottom my-3">
+    <h6 class="text-dark fw-bolder mb-1 fs-3 lh-1">Attend History </h6>
+  </div>
+  <table id="attendTable" class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Action</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in attend_history %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.Attend }}</td>
+        <td>{{ item.History }}</td>
+        <td>{{ item.Timestamp|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">No attend history found</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="text-center mb-3 border-bottom my-3">
+    <h6 class="text-dark fw-bolder mb-1 fs-3 lh-1">Assignment History </h6>
+  </div>
+
+  <table class="table table-bordered" id="assignmentTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Assign To</th>
+        <th>Assign By</th>
+        <th>History</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for history in assignment_history %}
+      <tr>
+        <td>{{ history.id }}</td>
+        <td>{{ history.Assignment.assign_to }}</td>
+        <td>{{ history.Assignment.assign_by }}</td>
+        <td>{{ history.History }}</td>
+        <td>{{ history.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">No Assignment History Found</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+<script>
+  $(document).ready(function() {
+    $('#attendTable').DataTable({
+      "pageLength": 5,
+      "lengthMenu": [5, 10, 25, 50],
+      "ordering": true,
+      "searching": true
+    });
+    $('#assignmentTable').DataTable({
+      "pageLength": 5,
+      "lengthMenu": [5, 10, 25, 50],
+      "ordering": true,
+      "searching": true
+    });
+  });
+</script>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

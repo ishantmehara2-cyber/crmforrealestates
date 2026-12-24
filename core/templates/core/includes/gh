@@ -1,0 +1,333 @@
+<nav class="navbar navbar-expand-md navbar-dark bg-primary-custom shadow-sm d-print-none">
+  <div class="container-fluid">
+    <!-- Brand with green accent -->
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'core:home' %}">
+      <span class="bg-success text-white rounded px-2 me-2 d-flex align-items-center">
+        <i class="bi bi-shield-lock me-1"></i>
+      </span>
+      <span class="text-white">CRM</span>
+    </a>
+
+    <!-- Toggler with green indicator -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+      <span class="navbar-toggler-icon"></span>
+      <span
+        class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle">
+        <span class="visually-hidden">New alerts</span>
+      </span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav me-auto">
+        {% if request.session.user_role and request.session.user_permissions %}
+        <!-- Sales Executive Menu -->
+        {% if request.session.user_permissions.CanAccessSalesExecutive %}
+        <li class="nav-item position-relative">
+    <a class="nav-link text-white" href="{% url 'core:my_assignments' %}">
+        <i class="bi bi-clipboard-check me-1"></i>
+        My Assignments
+    </a>
+</li>
+
+        {% endif %}
+
+        <!-- Association Chamber Menu -->
+        {% if request.session.user_permissions.CanAccessAssociationChamber %}
+        <li class="nav-item dropdown">
+          <a class="nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-building me-1"></i>Association Chamber
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom shadow">
+            <li>
+              <a class="dropdown-item" href="{% url 'core:chamber_list' %}">
+                <i class="bi bi-people me-2"></i>Members
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+
+        <!-- Existing Monitor Menu -->
+
+        <!-- Home Link with active state indicator -->
+        {% if request.session.user_permissions.CanAccessCore %}
+        <li class="nav-item position-relative">
+          <a class="nav-link text-white" target="_blank" href="{% url 'dashboard:admin_dashboard' %}">
+            <i class="bi bi-clipboard-data me-1"></i>View Admin Dashboard
+            {% comment %} <span class="position-absolute top-100 start-50 translate-middle-x bg-success rounded"
+              style="width: 5px; height: 5px;"></span> {% endcomment %}
+          </a>
+        </li>
+    
+        {% endif %}
+
+        <!-- Master dropdown with badge count -->
+        {% if request.session.user_permissions.CanAccessMaster %}
+        <li class="nav-item dropdown">
+          <a class="nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i>Master
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill ">
+              <span class="visually-hidden">master items</span>
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom shadow">
+            {% if request.session.user_permissions.CanAccessRoleModule %}
+            <li>
+              <a class="dropdown-item d-flex justify-content-between align-items-center"
+                href="{% url 'core:role_list' %}">
+                <span><i class="bi bi-person-badge me-2"></i>Role Module</span>
+
+              </a>
+            </li>
+            {% endif %}
+            {% if request.session.user_permissions.CanAccessUserModule %}
+            <li>
+              <a class="dropdown-item d-flex justify-content-between align-items-center"
+                href="{% url 'core:user_list' %}">
+                <span><i class="bi bi-people me-2"></i>User Module</span>
+
+              </a>
+            </li>
+            {% endif %}
+            <li>
+              <hr class="dropdown-divider mx-3">
+            </li>
+          <li>
+  <a class="dropdown-item" href="{% url 'core:datasource' %}">
+    <i class="bi bi-database me-2"></i>Data Source
+  </a>
+</li>
+<li>
+  <a class="dropdown-item" href="{% url 'core:company_list' %}">
+    <i class="bi bi-building me-2"></i>Companies
+  </a>
+</li>
+<li>
+  <a class="dropdown-item" href="{% url 'core:property_list' %}">
+    <i class="bi bi-house-door me-2"></i>Properties
+  </a>
+</li></ul>
+        </li>
+        {% endif %}
+
+        <!-- Utilities dropdown with notification dot -->
+        {% if request.session.user_permissions.CanAccessAssignment %}
+        <li class="nav-item dropdown">
+          <a class="nav-link text-white dropdown-toggle position-relative" href="#" role="button"
+            data-bs-toggle="dropdown">
+            <i class="bi bi-tools me-1"></i>Utilities
+
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom shadow">
+            <li>
+              <a class="dropdown-item" href="{% url 'core:import_file_list' %}">
+                <i class="bi bi-upload me-2"></i>Upload Leads
+              </a>
+            </li>
+            
+          </ul>
+        </li>
+        {% endif %}
+
+        <!-- Plan dropdown with active item indicator -->
+        {% if request.session.user_permissions.CanAccessAssignment %}
+        <li class="nav-item dropdown">
+          <a class="nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-kanban me-1"></i>Plan
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom shadow">
+        
+           <a class="dropdown-item" href="{% url 'core:reassign_alphadata' %}">
+    <i class="bi bi-arrow-left-right me-2"></i>
+    Assign / Reassign Customer (Salesperson)
+</a>
+</ul>
+        </li>
+        {% endif %}
+
+        <!-- Monitor dropdown -->
+        {% if request.session.user_permissions.CanAccessMonitor %}
+        <li class="nav-item dropdown">
+          <a class="nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-graph-up me-1"></i>Monitor
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom shadow">
+            <li>
+              <a class="dropdown-item" href="{% url 'core:my_assignments' %}">
+                <i class="bi bi-clipboard-check me-2"></i>My Assignment
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+         
+        {% endif %}
+      </ul>
+
+      <!-- Enhanced User dropdown -->
+      <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle px-2"
+          data-bs-toggle="dropdown">
+          <div class="position-relative me-2">
+            <i class="bi bi-person-circle fs-3"></i>
+            <span
+              class="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-dark rounded-circle"></span>
+          </div>
+          <div class="d-none d-lg-flex flex-column text-start">
+            <span class="fw-semibold">{{ user.UserName }}</span>
+            <small class="text-white-50">{{ user.UserRole.RoleTitle }}</small>
+          </div>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-end shadow-lg ">
+          <li class="px-3 py-2 bg-dark">
+            <div class="fw-semibold text-light">{{ user.UserName }}</div>
+            <div class="small text-light">{{ user.UserRole.RoleTitle }}</div>
+          </li>
+          <li>
+            <hr class="dropdown-divider mx-3 my-1">
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              <i class="bi bi-person me-2"></i>My Profile
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              <i class="bi bi-key me-2"></i>Reset Password
+            </a>
+          </li>
+
+          <li>
+            <hr class="dropdown-divider mx-3 my-1">
+          </li>
+          <li>
+            <a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+              <i class="bi bi-box-arrow-right me-2"></i>Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Status bar with green accent -->
+<div class="container-fluid bg-status-custom text-white py-2">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <i class="bi bi-shield-check text-success me-2"></i>
+        <span>Logged in as: <strong>{{ user.UserName }}</strong> ({{ user.UserRole.RoleTitle }})</span>
+      </div>
+      <div class="d-md-flex">
+        <div class="me-3">
+          <i class="bi bi-server text-success me-1"></i>
+          <span id="serverStatus">Online</span>
+        </div>
+        <div>
+          <i class="bi bi-clock text-success me-1"></i>
+          <span id="liveDateTime"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Custom color palette */
+  :root {
+    --primary-dark: #1e293b;
+    /* Dark navy blue */
+    --primary-darker: #0f172a;
+    --accent-green: #28a745;
+    /* Bootstrap success green */
+    --accent-light: #3bd16f;
+  }
+
+  /* Navbar styling */
+  .bg-primary-custom {
+    background-color: var(--primary-dark);
+    border-bottom: 3px solid var(--accent-green);
+  }
+
+  /* Status bar */
+  .bg-status-custom {
+    background-color: var(--primary-darker);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 3px solid var(--accent-green);
+  }
+
+  /* Dropdown menu */
+  .dropdown-menu-custom {
+    background-color: var(--primary-dark);
+    border: 1px solid var(--accent-green);
+  }
+
+  .dropdown-menu-custom .dropdown-item {
+    color: white;
+  }
+
+  .dropdown-menu-custom .dropdown-item:hover {
+    background-color: var(--primary-darker);
+    color: var(--accent-light);
+  }
+
+  /* Active state */
+  .nav-link.active {
+    color: var(--accent-green) !important;
+    font-weight: 600;
+  }
+
+  /* Hover effects */
+  .nav-link {
+    transition: all 0.2s ease;
+  }
+
+  .nav-link:hover {
+    color: var(--accent-light) !important;
+  }
+
+  /* Brand highlight */
+  .navbar-brand span:first-child {
+    transition: all 0.3s ease;
+    background-color: var(--accent-green) !important;
+  }
+
+  .navbar-brand:hover span:first-child {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+  }
+
+  /* Badges */
+  .badge {
+    font-size: 0.6em;
+    top: 5px !important;
+  }
+</style>
+
+<script>
+  // Real-time clock
+  function updateClock() {
+    const now = new Date();
+    const options = {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      weekday: 'short'
+    };
+    document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+  // Server status indicator
+  setInterval(() => {
+    const status = document.getElementById('serverStatus');
+    status.textContent = 'Online';
+    status.className = 'text-success';
+    setTimeout(() => {
+      status.textContent = 'Syncing...';
+      status.className = 'text-warning';
+    }, 30000);
+  }, 60000);
+</script>
+

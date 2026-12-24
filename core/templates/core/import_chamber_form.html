@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}{% endblock %}
+{% block page_title %}Campaign{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container mt-4">
+
+  <h4>Import Chambers & AlphaData</h4>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Upload & Import</button>
+  </form>
+
+  {% if sheet_html %}
+  <hr>
+  <h5>Preview</h5>
+  <div>{{ sheet_html|safe }}</div>
+  {% endif %}
+
+  {% if existing_rows %}
+  <hr>
+  <h5>Existing Imported AlphaData</h5>
+  <ul>
+    {% for row in existing_rows %}
+    <li>{{ row.PersonName }} - {{ row.PersonEmailId }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

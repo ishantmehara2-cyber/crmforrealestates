@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}{% block page_title %}AlphaData Leads{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fw-bolder mb-1 lh-1">AlphaData Leads Overview</h6>
+      </div>
+
+      {% comment %} <div class="clearfix mb-2 d-print-none">
+        <a href="{% url 'core:AlphaData Leads-add' %} " class="btn btn-dark bg-gradient btn-sm" role="button"> <i
+            class="bi bi-plus"></i> </a>
+      </div> {% endcomment %}
+
+      <div class="table-responsive mt-3">
+        <table class="table table-bordered table-striped table-sm" id="lead-table">
+          <thead>
+            <tr class="bg-dark text-white text-center">
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-hash"></i> ID</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-buildings"></i> Company</th>
+              {% comment %} <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-globe2"></i> Website</th> {% endcomment %}
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-person"></i> Person</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-envelope"></i> Email</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-geo-alt"></i> City</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-gear"></i> Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lead in leads %}
+            <tr>
+              <td class="text-center">{{ lead.id }}</td>
+              <td>{{ lead.CompanyName }}</td>
+              {% comment %} <td>{{ lead.CompanyWebsite }}</td> {% endcomment %}
+              <td>{{ lead.PersonName }}</td>
+              <td>{{ lead.PersonEmailId }}</td>
+              <td>{{ lead.PersonCity }}</td>
+              <td class="text-center">
+                <a href="{% url 'core:lead_detail_view' lead.pk %}" class="btn btn-sm bg-gradient btn-dark">
+                  <i class="bi bi-lightning-fill"></i> Lead Now
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <script>
+        $(document).ready(function() {
+          $('#lead-table').DataTable({
+            responsive: true,
+            pageLength: 10,
+          });
+        });
+      </script>
+
+    </div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+{% endblock %}

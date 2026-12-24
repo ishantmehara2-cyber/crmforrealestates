@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}Core{% endblock %}
+{% block page_title %}Campaign - {{ edit|yesno:"Edit,Add" }}{% endblock %}
+{% block app_css_files %}{% endblock %}
+{% block app_js_files %}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-3">
+  <div class="row justify-content-center">
+    <div class="col-md-6 p-3 border border-secondary rounded shadow-sm text-dark">
+      <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fs-1 fw-bolder my-3 lh-1">Assign</h6>
+      </div>
+      <div class="container mt-4">
+        {% if messages %}
+        <div class="container mt-2">
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">Select Alpha Data</label>
+            <div style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; height: 100px; overflow-y: auto;">
+              {{ form.alpha_data }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_assign_to" class="form-label">Assign To</label>
+            {{ form.assign_to }}
+          </div>
+
+          <div class="mb-3">
+            <label for="id_remark" class="form-label">Remark</label>
+            {{ form.remark }}
+          </div>
+
+          <div class="form-check mb-3">
+            {{ form.is_active }}
+            <label class="form-check-label" for="id_is_active">Is Active</label>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm">Assign</button>
+
+          {% comment %} <button type="submit" class="btn btn-success btn-sm float-start">Assign</button>
+          {% endcomment %}
+          <a href="{% url 'core:assign_alpha_data_list' %}" class="btn btn-secondary btn-sm float-end">Cancel</a>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}

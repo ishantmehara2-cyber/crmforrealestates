@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Superadmin Dashboard — Multi-Tenant Platform Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-border: #e2e8f0;
+            --accent-blue: #0284c7;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #334155;
+        }
+        .navbar-custom {
+            background-color: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .tenant-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+        .badge-active {
+            background-color: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+        .badge-pending {
+            background-color: #fef9c3;
+            color: #854d0e;
+            font-weight: 600;
+        }
+        .badge-inactive, .badge-failed {
+            background-color: #fee2e2;
+            color: #991b1b;
+            font-weight: 600;
+        }
+        .workspace-btn {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            border: none;
+        }
+        .workspace-btn:hover {
+            background-color: #0284c7;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center fw-bold fs-4" href="{% url 'root_superadmin_dashboard' %}">
+                <i class="bi bi-building-gear text-info me-2 fs-3"></i>
+                Multi-Tenant SaaS Superadmin
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="{% url 'root_superadmin_dashboard' %}">
+                            <i class="bi bi-buildings me-1"></i> Organizations / Tenants
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'root_create_saas_tenant' %}">
+                            <i class="bi bi-building-add me-1"></i> Create New Organization
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-info text-dark px-3 py-2 rounded-pill font-monospace">
+                        <i class="bi bi-shield-check me-1"></i> Superadmin: {{ user.UserName|default:user.Email }}
+                    </span>
+                    <a href="{% url 'root_create_saas_tenant' %}" class="btn btn-info text-dark fw-semibold btn-sm px-3">
+                        <i class="bi bi-plus-lg me-1"></i> Create Organization
+                    </a>
+                    <a href="/crm/logout/" class="btn btn-outline-danger btn-sm px-3">
+                        <i class="bi bi-box-arrow-right me-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container-fluid px-4 py-4">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Platform Organizations & Workspaces</h3>
+                <p class="text-muted mb-0">Manage multi-tenant organizations, automated provisioning, active subdomains, and workspaces.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'root_create_saas_tenant' %}" class="btn btn-primary btn-sm px-3 shadow-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Create New Organization
+                </a>
+                <a href="/dashboard/admin-dashboard/?date_filter=all" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-bar-chart me-1"></i> Sales Manager View
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Cards Grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Total Organizations</span>
+                            <h2 class="fw-bold my-1 text-dark">{{ total_tenants }}</h2>
+                            <span class="text-success small fw-medium"><i class="bi bi-check-circle me-1"></i>All Tenants Operational</span>
+                        </div>
+                        <div class="icon-box bg-primary-subtle text-primary">
+                            <i class="bi bi-buildings"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Total System Users</span>
+                            <h2 class="fw-bold my-1 text-dark">{{ total_users }}</h2>
+                            <span class="text-muted small">Assigned Staff & Execs</span>
+                        </div>
+                        <div class="icon-box bg-info-subtle text-info">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Properties Listed</span>
+                            <h2 class="fw-bold my-1 text-dark">{{ total_properties }}</h2>
+                            <span class="text-muted small">Across All Tenants</span>
+                        </div>
+                        <div class="icon-box bg-success-subtle text-success">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Platform Customers</span>
+                            <h2 class="fw-bold my-1 text-dark">{{ total_customers }}</h2>
+                            <span class="text-muted small">Registered Leads & Clients</span>
+                        </div>
+                        <div class="icon-box bg-warning-subtle text-warning">
+                            <i class="bi bi-person-vcard"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Selection Action Banner -->
+        <div id="bulkActionBar" class="alert alert-warning border-warning shadow-sm d-none align-items-center justify-content-between mb-3 py-2 px-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-square-fill fs-5 text-warning"></i>
+                <span class="fw-semibold text-dark" id="selectedCountText">0 organizations selected</span>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="deselectAllBtn">Deselect All</button>
+                <button type="button" class="btn btn-sm btn-danger shadow-sm fw-semibold" onclick="openBulkDeleteModal()">
+                    <i class="bi bi-trash3-fill me-1"></i> Delete Selected (<span id="deleteCountBadge">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- Organizations Table Card -->
+        <div class="tenant-table p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-list-stars me-2 text-primary"></i>Registered Organizations (Tenants)</h5>
+                <div class="d-flex gap-2">
+                    <input type="text" id="tenantSearch" class="form-control form-control-sm" placeholder="Search organization..." style="width: 250px;">
+                    <a href="{% url 'root_create_saas_tenant' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus me-1"></i> Add Tenant
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tenantTable">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase small">
+                            <th style="width: 40px;" class="text-center">
+                                <input type="checkbox" id="selectAllTenants" class="form-check-input" title="Select All Organizations">
+                            </th>
+                            <th>ID</th>
+                            <th>Organization Name</th>
+                            <th>Subdomain</th>
+                            <th>Status</th>
+                            <th>Tenant Admin</th>
+                            <th>CRM Workspace</th>
+                            <th>Public Website</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies %}
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input tenant-checkbox" name="tenant_ids" value="{{ company.id }}" data-name="{{ company.CompanyName|escapejs }}">
+                            </td>
+                            <td class="fw-bold text-muted">#{{ company.id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar bg-light text-dark rounded-circle me-2 d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                                        {{ company.CompanyName|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <span class="fw-bold text-dark d-block">{{ company.CompanyName }}</span>
+                                        <span class="small text-muted">{{ company.CompanySector|default:"Real Estate" }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="font-monospace text-primary fw-semibold">{{ company.subdomain|default:"No Subdomain" }}</span>
+                            </td>
+                            <td>
+                                {% if company.provisioning_status == 'Active' %}
+                                <span class="badge badge-active rounded-pill px-3 py-1"><i class="bi bi-check-circle me-1"></i>Active</span>
+                                {% elif company.provisioning_status == 'Pending' %}
+                                <span class="badge badge-pending rounded-pill px-3 py-1"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                {% else %}
+                                <span class="badge badge-failed rounded-pill px-3 py-1"><i class="bi bi-exclamation-triangle me-1"></i>{{ company.provisioning_status|default:"Inactive" }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if company.tenant_admin %}
+                                <span class="small fw-semibold text-dark">{{ company.tenant_admin.UserName }}</span><br>
+                                <span class="text-muted x-small" style="font-size: 0.75rem;">{{ company.tenant_admin.Email }}</span>
+                                {% else %}
+                                <span class="text-muted small">No Admin</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if company.subdomain and company.provisioning_status == 'Active' %}
+                                <a href="http://{{ company.subdomain }}.localhost:{{ current_port }}/crm/?sso_key={{ sso_key }}" target="_blank" class="btn workspace-btn btn-sm px-2 py-1">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Subdomain CRM
+                                </a>
+                                {% else %}
+                                <span class="text-muted small">Not Available</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if company.subdomain and company.provisioning_status == 'Active' %}
+                                <a href="http://{{ company.subdomain }}.localhost:{{ current_port }}/portal/" target="_blank" class="btn btn-outline-success btn-sm px-2 py-1">
+                                    <i class="bi bi-globe me-1"></i> Portal
+                                </a>
+                                {% else %}
+                                <span class="text-muted small">Not Available</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/admin/core/company/{{ company.id }}/change/" class="btn btn-outline-secondary px-2" title="Edit in Admin">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger px-2" title="Delete Organization" onclick="openSingleDeleteModal('{{ company.id }}', '{{ company.CompanyName|escapejs }}')">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">No organizations found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Single Delete Modal -->
+    <div class="modal fade" id="singleDeleteModal" tabindex="-1" aria-labelledby="singleDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold" id="singleDeleteModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Organization</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="singleDeleteForm" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <p class="fs-6">Are you sure you want to delete the organization <strong id="deleteOrgName" class="text-danger"></strong>?</p>
+                        <div class="alert alert-danger bg-danger-subtle text-danger-emphasis border-danger-subtle small mb-0">
+                            <i class="bi bi-exclamation-octagon me-1"></i> <strong>Warning:</strong> This action cannot be undone. Deleting this organization will permanently purge all associated tenant data including users, properties, leads, data sources, and campaigns.
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger btn-sm px-3 shadow-sm fw-semibold">
+                            <i class="bi bi-trash3 me-1"></i> Confirm & Delete Organization
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Delete Modal -->
+    <div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold" id="bulkDeleteModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Selected Organizations</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="bulkDeleteForm" method="POST" action="{% url 'root_delete_bulk_saas_tenants' %}">
+                    {% csrf_token %}
+                    <input type="hidden" id="bulkTenantIds" name="tenant_ids_str" value="">
+                    <div id="bulkTenantIdsContainer"></div>
+                    <div class="modal-body p-4">
+                        <p class="fs-6 mb-2">Are you sure you want to delete the following <strong id="bulkDeleteCountText">0</strong> organization(s)?</p>
+                        <ul id="bulkOrgList" class="list-group list-group-flush mb-3 overflow-auto border rounded" style="max-height: 180px;"></ul>
+                        <div class="alert alert-danger bg-danger-subtle text-danger-emphasis border-danger-subtle small mb-0">
+                            <i class="bi bi-exclamation-octagon me-1"></i> <strong>Warning:</strong> Deleting these organizations will permanently purge all associated tenant data (users, properties, leads, data sources, etc.) for all selected tenants. This operation cannot be reversed.
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger btn-sm px-3 shadow-sm fw-semibold">
+                            <i class="bi bi-trash3-fill me-1"></i> Delete All Selected
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Quick Script for Table Filtering & Bulk Selection -->
+    <script>
+        document.getElementById('tenantSearch').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#tenantTable tbody tr');
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+
+        const selectAllCheckbox = document.getElementById('selectAllTenants');
+        const tenantCheckboxes = document.querySelectorAll('.tenant-checkbox');
+        const bulkActionBar = document.getElementById('bulkActionBar');
+        const selectedCountText = document.getElementById('selectedCountText');
+        const deleteCountBadge = document.getElementById('deleteCountBadge');
+        const deselectAllBtn = document.getElementById('deselectAllBtn');
+
+        function updateSelectionState() {
+            const checkedBoxes = document.querySelectorAll('.tenant-checkbox:checked');
+            const count = checkedBoxes.length;
+
+            if (count > 0) {
+                bulkActionBar.classList.remove('d-none');
+                bulkActionBar.classList.add('d-flex');
+                selectedCountText.textContent = `${count} organization${count > 1 ? 's' : ''} selected`;
+                deleteCountBadge.textContent = count;
+            } else {
+                bulkActionBar.classList.add('d-none');
+                bulkActionBar.classList.remove('d-flex');
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = tenantCheckboxes.length > 0 && count === tenantCheckboxes.length;
+                selectAllCheckbox.indeterminate = count > 0 && count < tenantCheckboxes.length;
+            }
+        }
+
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function() {
+                const isChecked = this.checked;
+                tenantCheckboxes.forEach(cb => {
+                    if (cb.closest('tr').style.display !== 'none') {
+                        cb.checked = isChecked;
+                    }
+                });
+                updateSelectionState();
+            });
+        }
+
+        tenantCheckboxes.forEach(cb => {
+            cb.addEventListener('change', updateSelectionState);
+        });
+
+        if (deselectAllBtn) {
+            deselectAllBtn.addEventListener('click', function() {
+                tenantCheckboxes.forEach(cb => cb.checked = false);
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = false;
+                }
+                updateSelectionState();
+            });
+        }
+
+        function openSingleDeleteModal(orgId, orgName) {
+            document.getElementById('deleteOrgName').textContent = orgName;
+            const singleForm = document.getElementById('singleDeleteForm');
+            singleForm.action = `/superadmin/tenants/delete/${orgId}/`;
+            const modal = new bootstrap.Modal(document.getElementById('singleDeleteModal'));
+            modal.show();
+        }
+
+        function openBulkDeleteModal() {
+            const checkedBoxes = document.querySelectorAll('.tenant-checkbox:checked');
+            if (checkedBoxes.length === 0) return;
+
+            const orgList = document.getElementById('bulkOrgList');
+            const container = document.getElementById('bulkTenantIdsContainer');
+            orgList.innerHTML = '';
+            container.innerHTML = '';
+
+            const ids = [];
+            checkedBoxes.forEach(cb => {
+                ids.push(cb.value);
+                const li = document.createElement('li');
+                li.className = 'list-group-item small py-2 fw-semibold text-dark';
+                li.textContent = `#${cb.value} - ${cb.dataset.name}`;
+                orgList.appendChild(li);
+
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'tenant_ids';
+                hiddenInput.value = cb.value;
+                container.appendChild(hiddenInput);
+            });
+
+            document.getElementById('bulkTenantIds').value = ids.join(',');
+            document.getElementById('bulkDeleteCountText').textContent = checkedBoxes.length;
+
+            const modal = new bootstrap.Modal(document.getElementById('bulkDeleteModal'));
+            modal.show();
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,546 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %} — Modern Edition{% endblock %}
+
+{% block extra_css %}
+  /* =========================================================
+     Template 2: Modern Minimalist / Split Hero Showcase
+     ========================================================= */
+  body {
+    background: #0d0f12 !important;
+    color: #f7f4ee !important;
+  }
+
+  .hero-t2 {
+    position: relative;
+    padding: 160px 0 90px;
+    background: #0d0f12;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+  }
+  .hero-t2-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    align-items: center;
+  }
+  @media(max-width:980px){
+    .hero-t2-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+  .hero-t2-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(199,161,90,0.12);
+    color: var(--gold);
+    border: 1px solid rgba(199,161,90,0.3);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 11.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .hero-t2 h1 {
+    font-size: clamp(38px, 4.5vw, 64px);
+    font-weight: 300;
+    line-height: 1.12;
+    margin-bottom: 24px;
+    color: #f7f4ee;
+  }
+  .hero-t2 h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--gold);
+  }
+  .hero-t2 p {
+    font-size: 16.5px;
+    line-height: 1.8;
+    color: rgba(247,244,238,0.75);
+    margin-bottom: 38px;
+    max-width: 520px;
+  }
+  .hero-t2-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* Right Showcase Slider */
+  .hero-t2-showcase {
+    position: relative;
+    height: 480px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(247,244,238,0.12);
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.7);
+  }
+  .t2-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+  }
+  .t2-slide.active { opacity: 1; }
+  .t2-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .t2-overlay-info {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: rgba(13,15,18,0.88);
+    backdrop-filter: blur(12px);
+    padding: 18px 22px;
+    border-radius: 12px;
+    border: 1px solid rgba(247,244,238,0.15);
+    color: #f7f4ee;
+  }
+  .t2-overlay-info h4 {
+    font-size: 19px;
+    font-weight: 400;
+    margin-bottom: 4px;
+    color: #f7f4ee;
+  }
+  .t2-overlay-info p {
+    font-size: 13.5px;
+    color: var(--gold);
+    margin: 0;
+    font-weight: 500;
+  }
+
+  /* Search Panel Section */
+  .t2-search-section {
+    padding: 30px 0 80px;
+    background: #0d0f12;
+  }
+  .t2-search-inner {
+    background: rgba(247,244,238,0.06);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(247,244,238,0.15);
+    border-radius: 16px;
+    padding: 28px 36px;
+  }
+  .t2-search-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+  @media(max-width:900px){
+    .t2-search-grid { grid-template-columns: 1fr 1fr; }
+    .t2-search-grid .btn { grid-column: 1 / -1; }
+  }
+  .t2-field-group label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .t2-field-group select {
+    width: 100%;
+    background: rgba(13,15,18,0.8);
+    color: #f7f4ee;
+    border: 1px solid rgba(247,244,238,0.2);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    outline: none;
+    cursor: pointer;
+  }
+  .t2-field-group select option {
+    background: #0d0f12;
+    color: #f7f4ee;
+  }
+
+  /* Featured Listings Grid */
+  .t2-features {
+    padding: 100px 0 120px;
+    background: #f7f4ee;
+    color: #151311;
+  }
+  .t2-sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .t2-sec-head h2 {
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #151311;
+  }
+  .t2-sec-head h2 em {
+    font-style: italic;
+    color: var(--gold-deep);
+  }
+
+  .t2-prop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  @media(max-width:980px){ .t2-prop-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media(max-width:640px){ .t2-prop-grid { grid-template-columns: 1fr; } }
+
+  .t2-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid rgba(21,19,17,0.1);
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.06);
+  }
+  .t2-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 48px -18px rgba(21,19,17,0.2);
+  }
+  .t2-card-img {
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+  }
+  .t2-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .t2-card:hover .t2-card-img img {
+    transform: scale(1.06);
+  }
+  .t2-card-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(21,19,17,0.85);
+    backdrop-filter: blur(8px);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .t2-card-body {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .t2-card-loc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .t2-card-title {
+    font-size: 21px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    line-height: 1.3;
+    color: #151311;
+  }
+  .t2-card-price {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--gold-deep);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .t2-card-specs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .t2-card-specs span {
+    background: var(--cream);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .t2-card-foot {
+    margin-top: auto;
+  }
+
+  /* Stats Strip */
+  .t2-stats {
+    background: #0d0f12;
+    color: #f7f4ee;
+    padding: 80px 0;
+    border-top: 1px solid rgba(247,244,238,0.1);
+    border-bottom: 1px solid rgba(247,244,238,0.1);
+  }
+  .t2-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    text-align: center;
+  }
+  @media(max-width:768px){ .t2-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; } }
+  .t2-stat-number {
+    font-family: 'Fraunces', serif;
+    font-size: 46px;
+    color: var(--gold);
+    font-weight: 400;
+  }
+  .t2-stat-label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(247,244,238,0.65);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* CTA Band */
+  .t2-cta-band {
+    padding: 110px 0;
+    background: #0d0f12;
+    color: #f7f4ee;
+    text-align: center;
+  }
+  .t2-cta-band h2 {
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 400;
+    margin-bottom: 20px;
+  }
+  .t2-cta-band h2 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .t2-cta-band p {
+    color: rgba(247,244,238,0.7);
+    font-size: 16.5px;
+    max-width: 520px;
+    margin: 0 auto 38px;
+  }
+  .t2-cta-btn-call {
+    background: transparent;
+    color: #f7f4ee;
+    border: 1px solid rgba(247,244,238,0.4);
+    padding: 14px 30px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all .3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .t2-cta-btn-call:hover {
+    background: #f7f4ee;
+    color: #0d0f12;
+  }
+  .t2-cta-btn-wa {
+    background: var(--gold);
+    color: #151311;
+    border: 1px solid var(--gold);
+    padding: 14px 30px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all .3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .t2-cta-btn-wa:hover {
+    background: transparent;
+    color: var(--gold);
+  }
+{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO TEMPLATE 2 (SPLIT SHOWCASE) ============ -->
+<section class="hero-t2">
+  <div class="wrap">
+    <div class="hero-t2-grid">
+      <div>
+        <div class="hero-t2-badge">
+          <i class="bi bi-shield-check"></i>
+          {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name }}{% endif %}
+        </div>
+        {% if banner_items %}
+          <h1 id="heroTitle2">Curated Homes &amp; <em>Signature</em> Addresses.</h1>
+          <p id="heroSub2">{{ banner_items.0.property.locality }}{% if banner_items.0.property.locality and banner_items.0.property.city %}, {% endif %}{{ banner_items.0.property.city }} — {{ banner_items.0.property.short_description|default:"Every listing physically inspected and verified for modern living." }}</p>
+        {% else %}
+          <h1>Curated Homes &amp; <em>Signature</em> Addresses.</h1>
+          <p>Verified luxury residences, villas, and commercial addresses managed with care by {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name }}{% endif %}.</p>
+        {% endif %}
+        <div class="hero-t2-actions">
+          <a href="{% url 'core:public_property_list' %}" class="btn btn-gold">Explore All Listings</a>
+          <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}" class="btn btn-line-dark">Call Advisor</a>
+        </div>
+      </div>
+
+      <div class="hero-t2-showcase">
+        {% for item in banner_items %}
+          <div class="t2-slide{% if forloop.first %} active{% endif %}">
+            {% if item.cover %}
+              <img src="{{ item.cover.get_preview_url }}" alt="{{ item.property.property_name }}">
+            {% endif %}
+            <div class="t2-overlay-info">
+              <h4>{{ item.property.property_name }}</h4>
+              <p>{{ item.property.locality }}{% if item.property.locality and item.property.city %}, {% endif %}{{ item.property.city }} • {{ item.property.get_price_display }}</p>
+            </div>
+          </div>
+        {% empty %}
+          <div class="t2-slide active" style="background:#000;display:flex;align-items:center;justify-content:center;color:rgba(247,244,238,0.4);font-size:13px;letter-spacing:1px;text-transform:uppercase;">
+            Solid Black Background — No Property Images
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEARCH BAR SECTION ============ -->
+<section class="t2-search-section">
+  <div class="wrap">
+    <div class="t2-search-inner">
+      <form class="t2-search-grid" action="{% url 'core:public_property_list' %}" method="get">
+        <div class="t2-field-group">
+          <label>Location</label>
+          <select name="city" disabled>
+            <option>All Locations</option>
+          </select>
+        </div>
+        <div class="t2-field-group">
+          <label>Property Type</label>
+          <select name="category">
+            <option value="">All Categories</option>
+            {% for value, label in category_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="t2-field-group">
+          <label>Transaction</label>
+          <select name="transaction">
+            <option value="">Any Transaction</option>
+            {% for value, label in transaction_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-gold" style="height: 48px; margin-top: 22px;">Find Properties</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED PROPERTIES ============ -->
+<section class="t2-features">
+  <div class="wrap">
+    <div class="t2-sec-head">
+      <div>
+        <div class="eyebrow">Handpicked Collection</div>
+        <h2>Featured <em>Properties</em></h2>
+      </div>
+      <div>
+        <a href="{% url 'core:public_property_list' %}" class="btn btn-line-light">View Full Catalog →</a>
+      </div>
+    </div>
+
+    <div class="t2-prop-grid">
+      {% for item in property_cards %}
+        <div class="t2-card reveal in">
+          <div class="t2-card-img">
+            {% if item.cover and item.cover.get_preview_url %}
+              <img src="{{ item.cover.get_preview_url }}" alt="{{ item.property.property_name }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop';">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop" alt="{{ item.property.property_name }}">
+            {% endif %}
+            <div class="t2-card-tag">{{ item.property.get_property_category_display }}</div>
+          </div>
+          <div class="t2-card-body">
+            <div class="t2-card-loc">{{ item.property.locality }}{% if item.property.locality and item.property.city %}, {% endif %}{{ item.property.city }}</div>
+            <div class="t2-card-title">{{ item.property.property_name|truncatechars:35 }}</div>
+            <div class="t2-card-price">{{ item.property.get_price_display }}</div>
+            <div class="t2-card-specs">
+              <span>{{ item.property.get_unit_type_display }}</span>
+              {% if item.property.bedrooms %}<span>{{ item.property.bedrooms }} Bed</span>{% endif %}
+              <span>{{ item.property.get_area_display }}</span>
+            </div>
+            <div class="t2-card-foot">
+              <a href="{% url 'public_property_detail' website_slug=item.property.website_slug %}" class="btn btn-sm btn-gold w-100" style="justify-content: center;">View Details →</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-note text-center py-5 col-12 text-muted">No properties published yet — check back soon.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<section class="t2-stats">
+  <div class="wrap t2-stats-grid">
+    <div><div class="t2-stat-number">100%</div><div class="t2-stat-label">Verified Listings</div></div>
+    <div><div class="t2-stat-number">{{ property_cards|length }}+</div><div class="t2-stat-label">Active Properties</div></div>
+    <div><div class="t2-stat-number">24/7</div><div class="t2-stat-label">Client Support</div></div>
+    <div><div class="t2-stat-number">RERA</div><div class="t2-stat-label">Registered Partner</div></div>
+  </div>
+</section>
+
+<!-- ============ CONTACT CTA ============ -->
+<section class="t2-cta-band" id="contact">
+  <div class="wrap">
+    <div class="eyebrow" style="justify-content:center;">Direct Consultation</div>
+    <h2>Let's find your <em>perfect</em> address.</h2>
+    <p>Contact our dedicated advisory team at {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name }}{% endif %} for custom recommendations.</p>
+    <div class="hero-t2-actions" style="justify-content: center;">
+      <a href="tel:{% if contact_phone %}{{ contact_phone }}{% else %}+919082641411{% endif %}" class="t2-cta-btn-call">
+        Call {% if contact_phone %}{{ contact_phone }}{% else %}+91 90826 41411{% endif %}
+      </a>
+      <a href="https://wa.me/{% if contact_whatsapp %}{{ contact_whatsapp }}{% else %}919082641411{% endif %}" class="t2-cta-btn-wa">
+        WhatsApp Us
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Fade loop every 3s if >= 2 slides exist
+const slides = document.querySelectorAll('.t2-slide');
+let curIdx = 0;
+if (slides.length >= 2) {
+  setInterval(() => {
+    slides[curIdx].classList.remove('active');
+    curIdx = (curIdx + 1) % slides.length;
+    slides[curIdx].classList.add('active');
+  }, 3000);
+}
+</script>
+{% endblock %}

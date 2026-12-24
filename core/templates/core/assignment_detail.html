@@ -1,0 +1,1626 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}Real Estate CRM{% endblock %}
+{% block page_title %}Customer Assignment - {{ alpha.customer_name|default:"Unknown Customer" }}{% endblock %}
+
+{% block app_css_files %}
+<meta http-equiv="refresh" content="300">
+<style>
+    :root {
+        --sky-blue: #0ea5e9;
+        --sky-blue-light: #7dd3fc;
+        --sky-blue-dark: #0369a1;
+        --sky-blue-bg: #f0f9ff;
+        --navy-dark: #1e293b;
+        --gray-light: #f8fafc;
+        --text-dark: #334155;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+        border: none;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--sky-blue-dark), #075985);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8fafc;
+        color: var(--text-dark);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles (from first code) */
+    #sidebar {
+        background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sky-blue-dark) 100%);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    #sidebar.collapsed {
+        width: 80px;
+    }
+
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+        display: none !important;
+    }
+
+    #sidebar.collapsed .nav-item {
+        justify-content: center !important;
+        padding: 0.75rem !important;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--sky-blue);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+    }
+
+    .sidebar-brand-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+        overflow-y: auto;
+        height: calc(100vh - 200px);
+    }
+
+    .nav-item {
+        margin: 0.25rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 0.75rem 1rem;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .nav-item.active {
+        background: var(--sky-blue);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-link:hover {
+        color: white !important;
+    }
+
+    .nav-icon {
+        font-size: 1.2rem;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .nav-item-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .sidebar-user {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--sky-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+        border: 2px solid var(--sky-blue-light);
+    }
+
+    /* Main Content Area */
+    #main-content {
+        margin-left: 260px;
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #main-content.expanded {
+        margin-left: 80px;
+    }
+
+    /* Top Header */
+    .top-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        color: var(--sky-blue);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--sky-blue-bg);
+    }
+
+    /* Status Bar */
+    .status-bar {
+        background: linear-gradient(90deg, var(--sky-blue-dark), var(--sky-blue));
+        color: white;
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+        border-bottom: 2px solid white;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    /* Content Wrapper */
+    .content-wrapper {
+        padding: 1.5rem;
+        flex: 1;
+        background-color: #f8fafc;
+    }
+
+    /* Card Styles Enhancement */
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+        color: white;
+        padding: 1rem 1.5rem;
+        border: none;
+        border-radius: 12px 12px 0 0 !important;
+        font-weight: 600;
+    }
+
+    /* Status Badge Colors */
+    .status-badge-new-lead { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    .status-badge-in-process { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+    .status-badge-confirmed { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+    .status-badge-not-interested { background: linear-gradient(135deg, #6b7280, #374151); color: white; }
+    .status-badge-assignment { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+    .status-badge-pitch { background: linear-gradient(135deg, #ec4899, #db2777); color: white; }
+    .status-badge-proposal { background: linear-gradient(135deg, #14b8a6, #0d9488); color: white; }
+    .status-badge-negotiation { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+    .status-badge-deal { background: linear-gradient(135deg, #84cc16, #65a30d); color: white; }
+    .status-badge-payment { background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; }
+
+    /* Form Enhancements */
+    .form-control-sm, .form-select-sm {
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-sm:focus, .form-select-sm:focus {
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        transform: translateY(-1px);
+    }
+
+    /* Alert Styles */
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 1rem 1.25rem;
+        border-left: 4px solid;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        border-left-color: var(--success);
+    }
+
+    .alert-warning {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border-left-color: var(--warning);
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        border-left-color: var(--info);
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        border-left-color: var(--danger);
+    }
+
+    /* Badge Styles */
+    .badge {
+        padding: 0.35em 0.85em;
+        font-weight: 500;
+        font-size: 0.8em;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    /* Modal Enhancements */
+    .modal-header {
+        background: linear-gradient(135deg, var(--navy-dark), var(--sky-blue-dark));
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 1.25rem 1.5rem;
+    }
+
+    /* Footer */
+    .footer {
+        background: white;
+        border-top: 1px solid #e2e8f0;
+        padding: 1.25rem 1.5rem;
+        margin-top: auto;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        #sidebar {
+            transform: translateX(-100%);
+        }
+        
+        #sidebar.show {
+            transform: translateX(0);
+        }
+        
+        #main-content {
+            margin-left: 0 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<!-- Sidebar -->
+<div id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand d-flex align-items-center gap-3">
+        <div class="sidebar-brand-icon">
+            {% if logo %}
+            <img src="{{ logo.url }}" alt="{{ tenant_name }}" style="max-height: 32px; max-width: 32px;">
+            {% else %}
+            <i class="bi bi-building"></i>
+            {% endif %}
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="fw-bold">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estates" }}{% endif %}</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+        {% if request.session.user_role and request.session.user_permissions %}
+            <!-- Sales Executive -->
+            {% if request.session.user_permissions.CanAccessSalesExecutive %}
+            <div class="nav-item">
+                <a class="nav-link" href="{% url 'core:my_assignments' %}">
+                    <i class="nav-icon bi bi-clipboard-check"></i>
+                    <span class="nav-item-text">My Assignments</span>
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Other navigation items based on permissions -->
+            {% if request.session.user_permissions.CanAccessAssignment %}
+            <div class="nav-item">
+                <a class="nav-link" href="{% url 'core:reassign_alphadata' %}">
+                    <i class="nav-icon bi bi-arrow-left-right"></i>
+                    <span class="nav-item-text">Assign / Reassign</span>
+                </a>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- User Profile -->
+    <div class="sidebar-user">
+        <div class="d-flex align-items-center gap-3">
+            <div class="user-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="user-info-text">
+                <h6>{{ user.UserName }}</h6>
+                <small>{{ user.UserRole.RoleTitle }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div id="main-content">
+    <!-- Top Header -->
+    <div class="top-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            <div>
+                <h4 class="mb-0 fw-bold" style="color: var(--navy-dark);">
+                    <i class="bi bi-person-badge me-2"></i>Assignment Details
+                </h4>
+                <small class="text-muted">Manage customer assignment and status updates</small>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <a href="{% url 'core:my_assignments' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+            
+            <div class="dropdown">
+                <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center gap-2" 
+                        type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                    {{ user.UserName|truncatechars:15 }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-key me-2"></i>Reset Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar d-flex justify-content-between align-items-center">
+        <div>
+            <span class="status-indicator"></span>
+            <span>System Status: <strong>Online</strong> • Last Updated: {{ now|date:"d M Y H:i" }}</span>
+        </div>
+        <div>
+            <i class="bi bi-clock me-1"></i>
+            <span id="liveDateTime"></span>
+        </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- Success/Error Messages -->
+        {% if messages %}
+        <div class="row mb-3">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="row">
+            <!-- Left Column - Customer & Property Info -->
+            <div class="col-md-6">
+                <!-- Last Status Card -->
+                {% if last_attend %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Last Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td width="40%"><strong>Status:</strong></td>
+                                <td>
+    {% if last_attend.Status.Status == "Deal" or last_attend.Status.Status == "PaymentReceived" %}
+        <span class="badge bg-success">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ last_attend.Status.Status }}
+        </span>
+
+    {% elif last_attend.Status.Status == "Assignment" or last_attend.Status.Status == "PendingFirstAttend" %}
+        <span class="badge bg-primary">
+            <i class="bi bi-person-plus me-1"></i>
+            {{ last_attend.Status.Status }}
+        </span>
+
+    {% elif last_attend.Status.Status == "Call Not Received"
+          or last_attend.Status.Status == "Call Later"
+          or last_attend.Status.Status == "Not Interested" %}
+        <span class="badge bg-danger">
+            <i class="bi bi-x-circle me-1"></i>
+            {{ last_attend.Status.Status }}
+        </span>
+
+    {% else %}
+        <span class="badge bg-warning text-dark">
+            <i class="bi bi-gear me-1"></i>
+            {{ last_attend.Status.Status }}
+        </span>
+    {% endif %}
+</td>
+
+
+                            </tr>
+                            {% if last_attend.ConfirmSubStatus %}
+                            <tr>
+                                <td><strong>Sub Status:</strong></td>
+                                <td>{{ last_attend.ConfirmSubStatus }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if last_attend.ConfirmValue %}
+                            <tr>
+                                <td><strong>Value:</strong></td>
+                                <td class="text-success fw-bold">₹{{ last_attend.ConfirmValue|floatformat:2 }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td><strong>Date:</strong></td>
+                                <td>{{ last_attend.AttendDateTime|date:"d M Y, h:i A" }}</td>
+                            </tr>
+                            {% if last_attend.ReminderDate %}
+                            <tr>
+                                <td><strong>Reminder Date:</strong></td>
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-calendar-event"></i> {{ last_attend.ReminderDate|date:"d M Y" }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                        {% if last_attend.StatusRemark %}
+                        <hr class="my-2">
+                        <p class="mb-0"><strong>Remark:</strong> {{ last_attend.StatusRemark }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Customer Information Card -->
+              <div class="accordion" id="customerDetailsAccordion">
+
+    <!-- CUSTOMER INFORMATION -->
+    <div class="accordion-item mb-2">
+        <h2 class="accordion-header" id="headingCustomer">
+            <button class="accordion-button card-header bg-warning text-dark" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseCustomer"
+                    aria-expanded="true"
+                    aria-controls="collapseCustomer">
+                <i class="bi bi-person-circle me-2"></i>
+                Customer Information1
+            </button>
+        </h2>
+        <div id="collapseCustomer"
+             class="accordion-collapse collapse hide"
+             aria-labelledby="headingCustomer"
+             data-bs-parent="#customerDetailsAccordion">
+            <div class="accordion-body">
+
+                <div class="d-flex justify-content-end mb-2">
+				
+				<a href="{% url 'core:edit_direct_enquiry' alpha.get_direct_enquiry.id %}"
+   class="btn btn-sm btn-outline-dark">
+    <i class="bi bi-pencil"></i> Edit 
+</a>
+                    <!--<button class="btn btn-sm btn-outline-dark"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editCustomerModal">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>-->
+                </div>
+
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <td width="35%"><strong>Name:</strong></td>
+                        <td>{{ alpha.customer_name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email:</strong></td>
+                        <td>
+                            {% if alpha.customer_email %}
+                            <a href="mailto:{{ alpha.customer_email }}">{{ alpha.customer_email }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mobile:</strong></td>
+                        <td>
+                            {% if alpha.customer_mobile %}
+                            <a href="tel:{{ alpha.customer_mobile }}">{{ alpha.customer_mobile }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+					<tr>
+						<td><strong>Budget:</strong></td>
+						<td>{{ alpha.customer_budget|default:"-" }}</td>
+					</tr>
+
+					<tr>
+						<td><strong>Preference:</strong></td>
+						<td>{{ alpha.customer_preference|default:"-" }}</td>
+					</tr>
+
+					<tr>
+						<td><strong>If Other:</strong></td>
+						<td>{{ alpha.preference_other|default:"-" }}</td>
+					</tr>
+
+					<tr>
+						<td><strong>Remarks:</strong></td>
+						<td>{{ alpha.customer_remarks|default:"-" }}</td>
+					</tr>
+					
+                    <tr>
+                        <td><strong>Data Source:</strong></td>
+                        <td>{{ alpha.DataSource.DataSourceName|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Created:</strong></td>
+                        <td>{{ alpha.CreatedTs|date:"d M Y" }}</td>
+                    </tr>
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPANY INFORMATION -->
+    <div class="accordion-item mb-2">
+        <h2 class="accordion-header" id="headingCompany">
+            <button class="accordion-button collapsed card-header bg-warning text-dark" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseCompany"
+                    aria-expanded="false"
+                    aria-controls="collapseCompany">
+                <i class="bi bi-building me-2"></i>
+                Company Information
+            </button>
+        </h2>
+        <div id="collapseCompany"
+             class="accordion-collapse collapse"
+             aria-labelledby="headingCompany"
+             data-bs-parent="#customerDetailsAccordion">
+            <div class="accordion-body">
+
+                {% if alpha.company %}
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <td width="35%"><strong>Company:</strong></td>
+                        <td>{{ alpha.company.CompanyName }}</td>
+                    </tr>
+                    {% if alpha.company.CompanyWebsite %}
+                    <tr>
+                        <td><strong>Website:</strong></td>
+                        <td>
+                            <a href="{{ alpha.company.CompanyWebsite }}" target="_blank">
+                                {{ alpha.company.CompanyWebsite }}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if alpha.company.CompanySector %}
+                    <tr>
+                        <td><strong>Sector:</strong></td>
+                        <td>{{ alpha.company.CompanySector }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td><strong>Properties:</strong></td>
+                        <td>
+                            <span class="badge bg-info">{{ company_properties.count }}</span>
+                        </td>
+                    </tr>
+                </table>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-building-slash display-6 text-muted"></i>
+                    <p class="text-muted mt-2">No company assigned</p>
+                    <button class="btn btn-outline-primary btn-sm"
+                            onclick="showCompanyAssignment()">
+                        <i class="bi bi-building-add"></i> Assign Company
+                    </button>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- PROPERTY ASSIGNMENT -->
+    <div class="accordion-item  mb-2">
+        <h2 class="accordion-header " id="headingProperty">
+            <button class="accordion-button collapsed card-header bg-warning text-dark" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseProperty"
+                    aria-expanded="false"
+                    aria-controls="collapseProperty">
+                <i class="bi bi-house me-2"></i>
+                Property Assignment
+            </button>
+        </h2>
+        <div id="collapseProperty"
+             class="accordion-collapse collapse"
+             aria-labelledby="headingProperty"
+             data-bs-parent="#customerDetailsAccordion">
+            <div class="accordion-body">
+
+                {% if alpha.property %}
+                <div class="alert alert-success small">
+                    <i class="bi bi-check-circle"></i>
+                    Property reserved exclusively for this customer
+                </div>
+
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td width="35%"><strong>Property:</strong></td>
+                        <td>{{ alpha.property.property_name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status:</strong></td>
+                        <td>
+                            <span class="badge bg-warning">
+                                {{ alpha.property.get_availability_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+
+                <form method="post" class="text-end"
+                      onsubmit="return confirmReleaseProperty();">
+                    {% csrf_token %}
+                    <input type="hidden" name="release_property" value="1">
+                    <button class="btn btn-danger btn-sm">
+                        <i class="bi bi-x-circle"></i> Release Property
+                    </button>
+                </form>
+
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-house-x display-6 text-muted"></i>
+                    <p class="text-muted mt-2">No property assigned</p>
+                    <button class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#assignPropertyModal"
+                            {% if not alpha.company %}disabled{% endif %}>
+                        <i class="bi bi-plus-circle"></i> Assign Property
+                    </button>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+            </div>
+            
+            <!-- Right Column - Update Forms -->
+            <div class="col-md-6">
+                <!-- Update Status Form -->
+                <div class="card mb-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Update Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="statusForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="update_status" value="1">
+                            
+                            <!-- Status Field -->
+                            <div class="mb-3">
+                                <label for="id_attend-Status" class="form-label"><strong>Status *</strong></label>
+                                <select name="attend-Status" class="form-select form-select-sm" id="id_attend-Status" required>
+                                    <option value="">Select Status</option>
+                                    {% for status in attend_form.Status.field.queryset %}
+                                    <option value="{{ status.id }}" 
+                                        {% if last_attend and last_attend.Status.id == status.id %}selected{% endif %}>
+                                        {{ status.Status }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Confirm Value Field -->
+                            <div class="mb-3" id="confirmValueDiv" style="display: none;">
+                                <label for="id_attend-ConfirmValue" class="form-label"><strong>Confirm Value (₹)</strong></label>
+                                <input type="number" name="attend-ConfirmValue" 
+                                       class="form-control form-control-sm" 
+                                       id="id_attend-ConfirmValue" 
+                                       step="0.01" 
+                                       value=""
+                                       placeholder="0.00">
+                            </div>
+                            
+                            <!-- Confirm Sub Status Field -->
+                            <div class="mb-3" id="confirmSubStatusDiv" style="display: none;">
+                                <label for="id_attend-ConfirmSubStatus" class="form-label"><strong>Confirm Sub Status</strong></label>
+                                <select name="attend-ConfirmSubStatus" class="form-select form-select-sm" id="id_attend-ConfirmSubStatus">
+                                    <option value="">Select Sub Status</option>
+                                    {% for substatus in attend_form.ConfirmSubStatus.field.queryset %}
+                                    <option value="{{ substatus.id }}"
+                                        {% if last_attend and last_attend.ConfirmSubStatus and last_attend.ConfirmSubStatus.id == substatus.id %}selected{% endif %}>
+                                        {{ substatus.SubStatus }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+
+                            
+                            <!-- Remark Field -->
+                            <div class="mb-3">
+                                <label for="id_attend-StatusRemark" class="form-label"><strong>Remark</strong></label>
+                                <textarea name="attend-StatusRemark" class="form-control form-control-sm" 
+                                          id="id_attend-StatusRemark" rows="3" 
+                                          placeholder="Enter remarks..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_attend-ReminderDate" class="form-label"><strong>Reminder Date</strong></label>
+                                <input type="date" name="attend-ReminderDate"
+                                    class="form-control form-control-sm"
+                                    id="id_attend-ReminderDate"
+                                    value="{% if last_attend.ReminderDate %}{{ last_attend.ReminderDate|date:'Y-m-d' }}{% endif %}">
+                                <div class="form-text">Set a follow-up date for this customer</div>
+                            </div>                            
+                            
+                            <button type="submit" class="btn btn-warning w-100" id="submitStatusBtn">
+                                <i class="bi bi-check-circle"></i> Update Status
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Company Assignment Form (if no company) -->
+                {% if not alpha.company %}
+                <div class="card mb-3" id="companyAssignmentSection" style="display: none;">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bi bi-building"></i> Assign Company</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="assignCompanyForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="assign_company" value="1">
+                            
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Select Company *</strong></label>
+                                <select name="company_id" class="form-select form-select-sm" id="companySelect" required>
+                                    <option value="">Select Company</option>
+                                    {% for company in available_companies %}
+                                    <option value="{{ company.id }}">{{ company.CompanyName }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-dark flex-grow-1">
+                                    <i class="bi bi-building-check"></i> Assign Company
+                                </button>
+                                <button type="button" class="btn btn-outline-dark" onclick="hideCompanyAssignment()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Status History -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bi bi-list-ul"></i> Recent Status History</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                            {% for history in attends %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="w-75">
+                                        <div class="fw-medium">{{ history.History }}</div>
+                                                    {% if history.Attend.StatusRemark %}
+                                                    <div class="small text-muted mt-1">
+                                                        <i class="bi bi-chat-left-text me-1"></i>{{ history.Attend.StatusRemark }}
+                                                    </div>
+                                                    {% endif %}
+                                        <small class="text-muted">{{ history.Timestamp|date:"d M Y, h:i A" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="list-group-item text-center text-muted py-4">
+                                <i class="bi bi-clock-history display-6 mb-2"></i>
+                                <p>No status history available</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2019-2025. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-building me-1"></i> Powered By AINextTech LLP
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- Modals -->
+<!-- Edit Customer Modal -->
+<div class="modal fade" id="editCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-gear"></i> Edit Customer Information</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" id="editCustomerForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="update_customer" value="1">
+                    
+                    <!-- Customer Name -->
+                    <div class="mb-3">
+                        <label for="id_customer-customer_name" class="form-label">Full Name *</label>
+                        <input type="text" name="customer-customer_name" 
+                               class="form-control form-control-sm" 
+                               id="id_customer-customer_name" 
+                               value="{{ alpha.customer_name|default:'' }}"
+                               required>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="id_customer-customer_email" class="form-label">Email Address</label>
+                        <input type="email" name="customer-customer_email" 
+                               class="form-control form-control-sm" 
+                               id="id_customer-customer_email" 
+                               value="{{ alpha.customer_email|default:'' }}">
+                    </div>
+                    
+                    <!-- Mobile -->
+                    <div class="mb-3">
+                        <label for="id_customer-customer_mobile" class="form-label">Mobile Number *</label>
+                        <input type="text" name="customer-customer_mobile" 
+                               class="form-control form-control-sm" 
+                               id="id_customer-customer_mobile" 
+                               value="{{ alpha.customer_mobile|default:'' }}"
+                               required>
+                    </div>
+					<!-- Budget -->
+					<div class="mb-3">
+						<label class="form-label">Customer Budget</label>
+						<input type="number" name="customer-customer_budget"
+							   class="form-control form-control-sm"
+							   value="{{ alpha.customer_budget|default:'' }}"
+							   placeholder="Enter budget (₹)">
+					</div>
+
+					<!-- Preference -->
+					<div class="mb-3">
+						<label class="form-label">Preference</label>
+						<select name="customer-customer_preference"
+								class="form-control form-control-sm"
+								id="customerPreference">
+							<option value="">Select</option>
+							<option value="Residential" {% if alpha.customer_preference == 'Residential' %}selected{% endif %}>Residential</option>
+							<option value="Commercial" {% if alpha.customer_preference == 'Commercial' %}selected{% endif %}>Commercial</option>
+							<option value="Other" {% if alpha.customer_preference == 'Other' %}selected{% endif %}>Other</option>
+						</select>
+					</div>
+
+					<!-- Other Preference -->
+					<div class="mb-3" id="otherPreferenceDiv"
+						 {% if alpha.customer_preference != 'Other' %}style="display:none"{% endif %}>
+						<label class="form-label">Other Preference</label>
+						<input type="text" name="customer-preference_other"
+							   class="form-control form-control-sm"
+							   value="{{ alpha.preference_other|default:'' }}"
+							   placeholder="Specify other preference">
+					</div>
+
+					<!-- Remarks -->
+					<div class="mb-3">
+						<label class="form-label">Remarks</label>
+						<textarea name="customer-customer_remarks"
+								  class="form-control form-control-sm"
+								  rows="3">{{ alpha.customer_remarks|default:'' }}</textarea>
+					</div>
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveCustomerBtn">
+                        <i class="bi bi-check-circle"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Property Modal -->
+<div class="modal fade" id="assignPropertyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-house-add"></i> Assign Property</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" id="propertyAssignmentForm">
+                {% csrf_token %}
+                <input type="hidden" name="assign_property" value="1">
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Important:</strong> This property will be exclusively reserved for this customer. 
+                        It will not be available for other customers until released.
+                    </div>
+                    
+                    <!-- Company Selection -->
+                    <div class="mb-3">
+                        <label for="property-company" class="form-label"><strong>Select Company *</strong></label>
+                        <select name="property-company" class="form-select form-select-sm" id="property-company" required>
+                            <option value="">Select Company</option>
+                            {% for company in available_companies %}
+                            <option value="{{ company.id }}" 
+                                {% if alpha.company and alpha.company.id == company.id %}selected{% endif %}>
+                                {{ company.CompanyName }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Property Selection -->
+                    <div class="mb-3">
+                        <label for="property-property" class="form-label"><strong>Select Property *</strong></label>
+                        <div class="input-group">
+                            <select name="property_id" class="form-select form-select-sm" id="property-property" required>
+                                <option value="">Select Property</option>
+                                {% if alpha.company and company_properties %}
+                                    {% for prop in company_properties %}
+                                        <option value="{{ prop.id }}" 
+                                                data-unit-type="{{ prop.get_unit_type_display }}"
+                                                data-floor="{{ prop.floor_number }}"
+                                                data-area="{% if prop.super_builtup_area %}{{ prop.super_builtup_area }} {{ prop.area_unit }}{% else %}Not set{% endif %}"
+                                                data-price="{% if prop.price %}₹{{ prop.price|floatformat:2 }}{% else %}Not set{% endif %}"
+                                                data-bedrooms="{{ prop.bedrooms }}"
+                                                data-bathrooms="{{ prop.bathrooms }}"
+                                                data-status="{{ prop.availability_status }}"
+                                                data-reserved-for="{% if prop.reserved_for %}{{ prop.reserved_for.customer_name }}{% endif %}"
+                                                {% if prop.availability_status == 'reserved' and prop.reserved_for != alpha %}disabled{% endif %}>
+                                            {{ prop.property_name }} 
+                                            ({{ prop.property_code }}) - 
+                                            {{ prop.get_availability_status_display }}
+                                            {% if prop.availability_status == 'reserved' and prop.reserved_for != alpha %}
+                                                - Reserved for {{ prop.reserved_for.customer_name }}
+                                            {% elif prop.availability_status == 'reserved' and prop.reserved_for == alpha %}
+                                                - Already assigned
+                                            {% endif %}
+                                        </option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" disabled>No properties available</option>
+                                {% endif %}
+                            </select>
+                            <button type="button" class="btn btn-outline-dark btn-sm" onclick="loadProperties()">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-shield-lock"></i> Properties already reserved for other customers are disabled
+                        </div>
+                    </div>
+                    
+                    <!-- Property Details Preview -->
+                    <div id="propertyDetails" class="card mt-3" style="display: none;">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-info-circle"></i> Property Details</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Unit Type:</strong> <span id="detail-unit-type">-</span></p>
+                                    <p class="mb-1"><strong>Floor:</strong> <span id="detail-floor">-</span></p>
+                                    <p class="mb-1"><strong>Area:</strong> <span id="detail-area">-</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Price:</strong> <span id="detail-price">-</span></p>
+                                    <p class="mb-1"><strong>Bedrooms:</strong> <span id="detail-bedrooms">-</span></p>
+                                    <p class="mb-1"><strong>Bathrooms:</strong> <span id="detail-bathrooms">-</span></p>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted" id="detail-availability"></small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Exclusive Reservation:</strong> Once assigned, this property will be marked as "Reserved" 
+                        and will not be available for other customers until released.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="assignPropertyBtn">
+                        <i class="bi bi-check-circle"></i> Assign Property
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Extend Reservation Modal -->
+{% if alpha.property and alpha.property.reserved_for == alpha %}
+<div class="modal fade" id="extendReservationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-calendar-plus"></i> Extend Reservation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="extend_reservation" value="1">
+                    
+                    <div class="mb-3">
+                        <p>Current reservation expires: 
+                            <strong>{{ alpha.property.reserved_until|date:"d M Y, h:i A" }}</strong>
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Extend For</strong></label>
+                        <select name="extend_days" class="form-select form-select-sm">
+                            <option value="7">7 Days</option>
+                            <option value="14">14 Days</option>
+                            <option value="30">30 Days</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info">Extend Reservation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Assignment Detail Page Loaded');
+    
+    // Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            if (window.innerWidth < 992) {
+                sidebar.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        });
+    }
+    
+    // Real-time clock
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        };
+        const clockElement = document.getElementById('liveDateTime');
+        if (clockElement) {
+            clockElement.textContent = now.toLocaleDateString('en-US', options);
+        }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    // ====================
+    // STATUS FORM HANDLING
+    // ====================
+    const statusSelect = document.getElementById('id_attend-Status');
+    const confirmValueDiv = document.getElementById('confirmValueDiv');
+    const confirmSubStatusDiv = document.getElementById('confirmSubStatusDiv');
+    const statusForm = document.getElementById('statusForm');
+    
+    function updateStatusFields() {
+        if (!statusSelect) return;
+        
+        const selectedText = statusSelect.options[statusSelect.selectedIndex].text;
+        
+        // Reset all
+        confirmValueDiv.style.display = 'none';
+        confirmSubStatusDiv.style.display = 'none';
+        
+        if (selectedText === 'Confirm') {
+            confirmValueDiv.style.display = 'block';
+            confirmSubStatusDiv.style.display = 'block';
+        }
+    }
+    
+    if (statusSelect) {
+        statusSelect.addEventListener('change', updateStatusFields);
+        updateStatusFields(); // Initial update
+    }
+    
+    // Status form submission
+    if (statusForm) {
+        statusForm.addEventListener('submit', function(e) {
+            if (!statusSelect.value) {
+                e.preventDefault();
+                alert('Please select a status');
+                statusSelect.focus();
+                return false;
+            }
+            
+            const submitBtn = document.getElementById('submitStatusBtn');
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Updating...';
+            submitBtn.disabled = true;
+            
+            return true;
+        });
+    }
+    
+    // ====================
+    // COMPANY ASSIGNMENT
+    // ====================
+    function showCompanyAssignment() {
+        const companySection = document.getElementById('companyAssignmentSection');
+        if (companySection) {
+            companySection.style.display = 'block';
+            companySection.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+    
+    function hideCompanyAssignment() {
+        const companySection = document.getElementById('companyAssignmentSection');
+        if (companySection) {
+            companySection.style.display = 'none';
+        }
+    }
+    
+    // Company form validation
+    const assignCompanyForm = document.getElementById('assignCompanyForm');
+    if (assignCompanyForm) {
+        assignCompanyForm.addEventListener('submit', function(e) {
+            const companySelect = this.querySelector('#companySelect');
+            if (!companySelect.value) {
+                e.preventDefault();
+                alert('Please select a company');
+                companySelect.focus();
+                return false;
+            }
+            return true;
+        });
+    }
+    
+    // ====================
+    // PROPERTY ASSIGNMENT
+    // ====================
+    const companySelect = document.getElementById('property-company');
+    const propertySelect = document.getElementById('property-property');
+    const propertyDetails = document.getElementById('propertyDetails');
+    const propertyForm = document.getElementById('propertyAssignmentForm');
+    const assignPropertyBtn = document.getElementById('assignPropertyBtn');
+    
+    // Load properties for selected company (AJAX version)
+    function loadProperties() {
+        const companyId = companySelect.value;
+        if (!companyId) {
+            alert('Please select a company first');
+            return;
+        }
+        
+        // Get current path to extract customer ID
+        const pathParts = window.location.pathname.split('/');
+        const alphaId = pathParts[pathParts.length - 1];
+        
+        console.log('Loading properties for company:', companyId, 'customer:', alphaId);
+        
+        // Show loading
+        propertySelect.innerHTML = '<option value="">Loading properties...</option>';
+        propertySelect.disabled = true;
+        propertyDetails.style.display = 'none';
+        
+        // Make AJAX request
+        fetch(`?get_properties=1&company_id=${companyId}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('Properties loaded:', data);
+                
+                propertySelect.disabled = false;
+                
+                if (data.success && data.properties && data.properties.length > 0) {
+                    propertySelect.innerHTML = '<option value="">Select Property</option>';
+                    
+                    let availableCount = 0;
+                    
+                    data.properties.forEach(property => {
+                        const option = document.createElement('option');
+                        option.value = property.id;
+                        
+                        // Build option text
+                        let optionText = `${property.name}`;
+                        if (property.code) optionText += ` (${property.code})`;
+                        
+                        // Add availability info
+                        if (property.status === 'reserved') {
+                            if (property.is_reserved_for_current) {
+                                optionText += ' - ✓ Already assigned to this customer';
+                                option.dataset.availability = 'current';
+                                availableCount++;
+                            } else {
+                                optionText += ` - ✗ Reserved for ${property.reserved_for_name || 'another customer'}`;
+                                option.disabled = true;
+                                option.dataset.availability = 'reserved';
+                            }
+                        } else if (property.status === 'available' && property.is_available) {
+                            optionText += ' - ✓ Available';
+                            availableCount++;
+                            option.dataset.availability = 'available';
+                        } else if (property.status === 'sold') {
+                            optionText += ' - ✗ Sold';
+                            option.disabled = true;
+                            option.dataset.availability = 'sold';
+                        } else if (property.status === 'rented') {
+                            optionText += ' - ✗ Rented';
+                            option.disabled = true;
+                            option.dataset.availability = 'rented';
+                        } else {
+                            optionText += ` - ${property.availability_text}`;
+                            option.dataset.availability = property.status;
+                        }
+                        
+                        option.textContent = optionText;
+                        
+                        // Store property details in data attributes
+                        option.dataset.unitType = property.unit_type || '-';
+                        option.dataset.floor = property.floor_number || '-';
+                        option.dataset.area = property.area || '-';
+                        option.dataset.price = property.price_text || '-';
+                        option.dataset.bedrooms = property.bedrooms || '-';
+                        option.dataset.bathrooms = property.bathrooms || '-';
+                        option.dataset.availabilityText = property.availability_text || '';
+                        
+                        propertySelect.appendChild(option);
+                    });
+                    
+                    console.log(`Loaded ${data.properties.length} properties, ${availableCount} available`);
+                    
+                    if (availableCount === 0) {
+                        const noAvailOption = document.createElement('option');
+                        noAvailOption.value = '';
+                        noAvailOption.textContent = 'No available properties found';
+                        noAvailOption.disabled = true;
+                        propertySelect.appendChild(noAvailOption);
+                    }
+                } else {
+                    propertySelect.innerHTML = '<option value="">No properties found</option>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading properties:', error);
+                propertySelect.innerHTML = '<option value="">Error loading properties</option>';
+                propertySelect.disabled = false;
+            });
+    }
+    
+    // Show property details when property is selected
+    function showPropertyDetails() {
+        const selectedOption = propertySelect.options[propertySelect.selectedIndex];
+        
+        if (selectedOption && selectedOption.value) {
+            // Update property details
+            document.getElementById('detail-unit-type').textContent = selectedOption.dataset.unitType;
+            document.getElementById('detail-floor').textContent = selectedOption.dataset.floor;
+            document.getElementById('detail-area').textContent = selectedOption.dataset.area;
+            document.getElementById('detail-price').textContent = selectedOption.dataset.price;
+            document.getElementById('detail-bedrooms').textContent = selectedOption.dataset.bedrooms;
+            document.getElementById('detail-bathrooms').textContent = selectedOption.dataset.bathrooms;
+            document.getElementById('detail-availability').textContent = selectedOption.dataset.availabilityText;
+            
+            propertyDetails.style.display = 'block';
+            
+            // Enable/disable assign button
+            const availability = selectedOption.dataset.availability;
+            if (!selectedOption.disabled && availability !== 'sold' && availability !== 'rented') {
+                assignPropertyBtn.disabled = false;
+            } else {
+                assignPropertyBtn.disabled = true;
+            }
+        } else {
+            propertyDetails.style.display = 'none';
+            assignPropertyBtn.disabled = true;
+        }
+    }
+    
+    // Event listeners for property assignment
+    if (companySelect) {
+        companySelect.addEventListener('change', function() {
+            console.log('Company changed to:', this.value);
+            // If company has properties already loaded, use them
+            {% if alpha.company and company_properties %}
+                if (this.value == '{{ alpha.company.id }}') {
+                    // Properties are already loaded in the select
+                    propertySelect.disabled = false;
+                    assignPropertyBtn.disabled = propertySelect.value === '';
+                } else {
+                    // Load properties via AJAX for other companies
+                    loadProperties();
+                }
+            {% else %}
+                // Always load via AJAX
+                loadProperties();
+            {% endif %}
+            propertyDetails.style.display = 'none';
+        });
+    }
+    
+    if (propertySelect) {
+        propertySelect.addEventListener('change', showPropertyDetails);
+    }
+    
+    // Property form validation
+    if (propertyForm) {
+        propertyForm.addEventListener('submit', function(e) {
+            if (!companySelect.value) {
+                e.preventDefault();
+                alert('Please select a company');
+                companySelect.focus();
+                return false;
+            }
+            
+            if (!propertySelect.value) {
+                e.preventDefault();
+                alert('Please select a property');
+                propertySelect.focus();
+                return false;
+            }
+            
+            // Check if property is available (not disabled)
+            const selectedProperty = propertySelect.options[propertySelect.selectedIndex];
+            if (selectedProperty.disabled) {
+                e.preventDefault();
+                alert('This property is not available for assignment');
+                return false;
+            }
+            
+            // Show loading
+            assignPropertyBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Assigning...';
+            assignPropertyBtn.disabled = true;
+            
+            return true;
+        });
+    }
+    
+    // Auto-load properties if company is already selected
+    {% if alpha.company %}
+        console.log('Auto-setting company select to:', '{{ alpha.company.id }}');
+        if (companySelect) {
+            companySelect.value = '{{ alpha.company.id }}';
+            // Properties should already be loaded in the template
+            propertySelect.disabled = false;
+        }
+    {% endif %}
+    
+    // ====================
+    // EDIT CUSTOMER FORM
+    // ====================
+    const editCustomerForm = document.getElementById('editCustomerForm');
+    if (editCustomerForm) {
+        editCustomerForm.addEventListener('submit', function(e) {
+            const saveBtn = document.getElementById('saveCustomerBtn');
+            saveBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+            saveBtn.disabled = true;
+            return true;
+        });
+    }
+    
+    // ====================
+    // RELEASE PROPERTY CONFIRMATION
+    // ====================
+    function confirmReleaseProperty() {
+        return confirm('Are you sure you want to release this property?\n\n' +
+                      '✅ This will make the property available for other customers.\n' +
+                      '❌ The customer will lose their exclusive reservation.');
+    }
+    
+    // ====================
+    // INITIALIZATION
+    // ====================
+    // Show property details if property is already selected
+    if (propertySelect && propertySelect.value) {
+        showPropertyDetails();
+    }
+    
+    // Auto-show company assignment section if no company assigned
+    {% if not alpha.company %}
+        setTimeout(() => {
+            showCompanyAssignment();
+        }, 500);
+    {% endif %}
+});
+</script>
+
+<style>
+/* Additional styles specific to this page */
+.table-borderless td {
+    padding: 8px 0;
+    vertical-align: top;
+    border: none;
+}
+
+.table-borderless tr:hover td {
+    background-color: rgba(0,0,0,0.02);
+}
+
+.list-group-flush {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.list-group-item {
+    border-left: none;
+    border-right: none;
+    border-color: rgba(0,0,0,0.1);
+    padding: 12px 16px;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 15px;
+    }
+    
+    .modal-dialog {
+        margin: 10px;
+    }
+    
+    .btn {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Animation for showing/hiding sections */
+#companyAssignmentSection {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+{% endblock %}

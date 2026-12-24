@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}
+{{ is_edit|yesno:'View Raw Data Upload,Add Raw Data Upload' }}
+{% endblock %}
+{% block page_title %}
+User Module
+{% endblock %}
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Create Alpha Data for Chamber: {{ chamber.name }}</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="alphaDataForm">
+                        {% csrf_token %}
+                        
+                        <input type="hidden" name="redirect_url" value="http://192.168.1.154:8000/raw/salesmanagerandmssociationchamberdata/{{ chamber.id }}/">
+                        
+                        <div class="row">
+                            <!-- Company Information -->
+                            <div class="col-md-6">
+                                <div class="card card-primary">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Company Information</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label for="{{ form.CompanyName.id_for_label }}">Company Name</label>
+                                            {{ form.CompanyName }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.CompanyWebsite.id_for_label }}">Company Website</label>
+                                            {{ form.CompanyWebsite }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.Sectors.id_for_label }}">Sectors</label>
+                                            {{ form.Sectors }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Person Information -->
+                            <div class="col-md-6">
+                                <div class="card card-success">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Person Information</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonName.id_for_label }}">Person Name</label>
+                                            {{ form.PersonName }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.Desingnation.id_for_label }}">Designation</label>
+                                            {{ form.Desingnation }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonEmailId.id_for_label }}">Primary Email*</label>
+                                            {{ form.PersonEmailId }}
+                                            <small class="text-danger">{{ form.PersonEmailId.errors }}</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonEmailId2.id_for_label }}">Secondary Email</label>
+                                            {{ form.PersonEmailId2 }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonContactNumber1.id_for_label }}">Primary Contact*</label>
+                                            {{ form.PersonContactNumber1 }}
+                                            <small class="text-danger">{{ form.PersonContactNumber1.errors }}</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonContactNumber2.id_for_label }}">Secondary Contact</label>
+                                            {{ form.PersonContactNumber2 }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <!-- Location Information -->
+                            <div class="col-md-6">
+                                <div class="card card-info">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Location Information</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label for="{{ form.PersonCity.id_for_label }}">City</label>
+                                            {{ form.PersonCity }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.State.id_for_label }}">State</label>
+                                            {{ form.State }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.Country.id_for_label }}">Country</label>
+                                            {{ form.Country }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.LinkedinUrl.id_for_label }}">LinkedIn URL</label>
+                                            {{ form.LinkedinUrl }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Additional Information -->
+                            <div class="col-md-6">
+                                <div class="card card-warning">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Additional Information</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label for="{{ form.Topic.id_for_label }}">Topic</label>
+                                            {{ form.Topic }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.DataSource.id_for_label }}">Data Source</label>
+                                            {{ form.DataSource }}
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="{{ form.Campaign.id_for_label }}">Campaign</label>
+                                            {{ form.Campaign }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Submit and Add Another</button>
+                                <button type="submit" name="save_and_redirect" class="btn btn-success">Submit and Return to Chamber</button>
+                                <a href="http://192.168.1.154:8000/raw/salesmanagerandmssociationchamberdata/{{ chamber.id }}/" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display existing AlphaData entries for this chamber -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Existing Contacts for {{ chamber.name }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Person Name</th>
+                                    <th>Designation</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>City</th>
+                                    <th>LinkedIn</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alpha in alpha_data_list %}
+                                <tr>
+                                    <td>{{ alpha.PersonName }}</td>
+                                    <td>{{ alpha.Desingnation }}</td>
+                                    <td>{{ alpha.PersonEmailId }}</td>
+                                    <td>{{ alpha.PersonContactNumber1 }}</td>
+                                    <td>{{ alpha.PersonCity }}</td>
+                                    <td>
+                                        {% if alpha.LinkedinUrl %}
+                                        <a href="{{ alpha.LinkedinUrl }}" target="_blank" class="btn btn-sm btn-info">
+                                            <i class="fas fa-external-link-alt"></i> View
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'alphadata_update' alpha.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <a href="{% url 'alphadata_delete' alpha.id %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No contacts added yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Initialize Select2 if needed -->
+<script>
+$(document).ready(function() {
+    $('.select2').select2({
+        theme: 'bootstrap4',
+        width: '100%'
+    });
+
+    // Reset form after successful submission (for "Add Another")
+    {% if form_submitted and not save_and_redirect %}
+    document.getElementById("alphaDataForm").reset();
+    {% endif %}
+});
+</script>
+{% include 'core/includes/footer.html' %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+{% block app_title %}Add Person Profile{% endblock %}
+{% block page_title %}Add Person Profile{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      <div class="card shadow-sm border">
+        <div class="card-header bg-dark bg-gradient text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-person-plus-fill me-2 text-white"></i>
+            {% if editing_existing %}Edit Person Profile{% else %}Add New Person Profile{% endif %}
+          </h5>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="row">
+              {% for field in form %}
+              <div class="col-md-6 mb-3 {% if field.name == 'sectors_text' %}col-md-12{% endif %}">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                  {# Dark Icons for All Field Types #}
+                  {% if field.name == 'PersonName' %}
+                  <i class="bi bi-person-fill me-1 text-dark"></i>
+                  {% elif field.name == 'EmailId1' or field.name == 'EmailId2' %}
+                  <i class="bi bi-envelope-fill me-1 text-dark"></i>
+                  {% elif field.name == 'ContactNo1' or field.name == 'ContactNo2' %}
+                  <i class="bi bi-telephone-fill me-1 text-dark"></i>
+                  {% elif field.name == 'CompanyProfile' %}
+                  <i class="bi bi-building-fill me-1 text-dark"></i>
+                  {% elif field.name == 'Designation' %}
+                  <i class="bi bi-briefcase-fill me-1 text-dark"></i>
+                  {% elif field.name == 'City' %}
+                  <i class="bi bi-geo-alt-fill me-1 text-dark"></i>
+                  {% elif field.name == 'Country' %}
+                  <i class="bi bi-flag-fill me-1 text-dark"></i>
+                  {% elif field.name == 'State' %}
+                  <i class="bi bi-map-fill me-1 text-dark"></i>
+                  {% elif field.name == 'LinkdinProfileLink' %}
+                  <i class="bi bi-linkedin me-1 text-dark"></i>
+                  {% elif field.name == 'FacebookProfileLink' %}
+                  <i class="bi bi-facebook me-1 text-dark"></i>
+                  {% elif field.name == 'TwitterHandle' %}
+                  <i class="bi bi-twitter-x me-1 text-dark"></i>
+                  {% elif field.name == 'InstaProfileLink' %}
+                  <i class="bi bi-instagram me-1 text-dark"></i>
+                  {% elif field.name == 'sectors_text' %}
+                  <i class="bi bi-diagram-3-fill me-1 text-dark"></i>
+                  {% elif field.name == 'IsActive' %}
+                  {% comment %} <i class="bi bi-toggle-on me-1 text-dark"></i> {% endcomment %}
+                  {% endif %}
+                  {{ field.label }}
+                  {% if field.field.required %}
+                  <span class="text-danger">*</span>
+                  {% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                <small class="form-text text-muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy me-1"></i> 
+                {% if editing_existing %}Update Person{% else %}Save Person{% endif %}
+              </button>
+              <a href="{% if request.GET.next %}{{ request.GET.next }}{% else %}{% url 'core:lead_data_list' %}{% endif %}"
+                class="btn btn-dark">
+                <i class="bi bi-arrow-bar-left me-1"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}

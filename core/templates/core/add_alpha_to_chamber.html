@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Add Person to {{ chamber.ChamberName }}{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-dark fw-bold mb-0">Add Person to {{ chamber.ChamberName }}</h5>
+        <a href="{% url 'core:chamber_detail' chamber.id %}" class="btn btn-outline-dark">
+            <i class="bi bi-arrow-left"></i> Back to Chamber
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert d-none alert-danger">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+               
+
+               
+
+                <h6 class="text-dark mb-3 mt-4">Person Information</h6>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Person Name*</label>
+                        {{ form.PersonName }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Designation</label>
+                        {{ form.Desingnation }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Primary Contact Number*</label>
+                        {{ form.PersonContactNumber1 }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Secondary Contact Number</label>
+                        {{ form.PersonContactNumber2 }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Primary Email*</label>
+                        {{ form.PersonEmailId }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Secondary Email</label>
+                        {{ form.PersonEmailId2 }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">LinkedIn URL</label>
+                        {{ form.LinkedinUrl }}
+                    </div>
+                </div>
+ <h6 class="text-dark mb-3">Company Information</h6>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Company Name*</label>
+                        {{ form.CompanyName }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Company Website</label>
+                        {{ form.CompanyWebsite }}
+                    </div>
+                </div>
+ <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">City</label>
+                        {{ form.PersonCity }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">State</label>
+                        {{ form.State }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Country</label>
+                        {{ form.Country }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Business Sectors</label>
+                        {{ form.Sectors }}
+                        <div class="form-text">Enter sectors separated by commas (e.g., Technology, Healthcare, Manufacturing)</div>
+                    </div>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-dark">
+                        <i class="bi bi-save"></i> Save Person
+                    </button>
+                </div>
+
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

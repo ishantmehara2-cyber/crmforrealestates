@@ -1,0 +1,344 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{{ property.property_name }} | {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}{% endblock %}
+{% block nav_properties_class %}class="current"{% endblock %}
+
+{% block extra_css %}
+  .detail-wrap{padding:130px 0 100px;}
+  .back-row{margin-bottom:22px;}
+  .back-link{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line);padding-bottom:2px;}
+  .back-link:hover{color:var(--ink);border-color:var(--ink);}
+
+  .detail-hero{height:440px;overflow:hidden;margin-bottom:34px;border:1px solid var(--line);cursor:pointer;position:relative;}
+  .detail-hero img{width:100%;height:100%;object-fit:cover;}
+  .detail-hero::after{content:'';position:absolute;inset:0;background:rgba(20,18,14,0);transition:background .18s ease;}
+  .detail-hero:hover::after{background:rgba(20,18,14,.35);}
+  .detail-hero .media-zoom-icon{width:46px;height:46px;}
+  .detail-hero:hover .media-zoom-icon{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .detail-hero-empty{height:320px;display:flex;align-items:center;justify-content:center;background:var(--cream);color:var(--stone-mid);font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:34px;border:1px solid var(--line);}
+
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:6px;}
+  .detail-head h1{font-size:clamp(26px,3.4vw,38px);font-weight:400;max-width:640px;}
+  .detail-price{font-family:'Fraunces',serif;font-size:28px;color:var(--gold-deep);white-space:nowrap;}
+  .detail-loc{font-size:13.5px;color:var(--ink-soft);letter-spacing:.3px;text-transform:uppercase;margin-bottom:40px;}
+
+  .highlight-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-bottom:56px;}
+  .highlight-cell{padding:26px;text-align:center;border-right:1px solid var(--line);}
+  .highlight-cell:last-child{border-right:none;}
+  @media(max-width:640px){.highlight-row{grid-template-columns:1fr;} .highlight-cell{border-right:none;border-bottom:1px solid var(--line);}}
+  .highlight-cell strong{font-family:'Fraunces',serif;font-size:19px;font-weight:400;display:block;}
+  .highlight-cell small{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-soft);}
+
+  .detail-section{margin-bottom:56px;}
+  .detail-section h6{font-family:'Fraunces',serif;font-size:17px;font-weight:400;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+  .detail-section h6 svg{width:18px;height:18px;}
+  .detail-section h6 svg path{stroke:var(--gold-deep);}
+  .detail-section p{color:var(--ink-soft);font-size:14.5px;line-height:1.8;max-width:760px;}
+
+  .amenity-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .amenity-pill{border:1px solid var(--line);padding:8px 18px;font-size:13px;color:var(--ink);display:inline-flex;align-items:center;gap:8px;}
+  .amenity-pill::before{content:'✓';color:var(--gold-deep);font-weight:700;}
+
+  .media-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  @media(max-width:860px){.media-grid{grid-template-columns:repeat(2,1fr);}}
+  .media-tile{border:1px solid var(--line);background:var(--paper);}
+  .media-tile .media-img-wrap{height:140px;overflow:hidden;position:relative;}
+  .media-tile img, .media-tile iframe{width:100%;height:140px;object-fit:cover;border:0;}
+  .media-img-wrap[data-tour-open]{cursor:pointer;}
+  .media-img-wrap[data-tour-open]::after{content:'';position:absolute;inset:0;background:rgba(20,18,14,0);transition:background .18s ease;}
+  .media-img-wrap[data-tour-open]:hover::after{background:rgba(20,18,14,.4);}
+  .media-zoom-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.85);width:34px;height:34px;border-radius:50%;background:rgba(20,18,14,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;}
+  .media-img-wrap[data-tour-open]:hover .media-zoom-icon{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .media-zoom-icon svg{width:16px;height:16px;}
+  .media-zoom-icon svg path,.media-zoom-icon svg circle{stroke:#eae4d8;}
+
+  .tour-cta-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;}
+  .tour-cta-btn{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink);border:1px solid var(--ink);padding:10px 20px;background:none;cursor:pointer;}
+  .tour-cta-btn:hover{background:var(--ink);color:var(--paper);}
+  .tour-cta-btn:hover svg path,.tour-cta-btn:hover svg circle{stroke:var(--paper);}
+  .tour-cta-btn svg{width:16px;height:16px;}
+  .tour-cta-btn svg path,.tour-cta-btn svg circle{stroke:var(--ink);transition:stroke .18s ease;}
+  .media-doc{height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink-soft);background:var(--cream);}
+  .media-doc svg{width:28px;height:28px;}
+  .media-tile-body{padding:12px 14px;}
+  .media-tile-body p{font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--ink);}
+  .media-tile-body a{display:block;text-align:center;font-size:11px;letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--ink);padding:8px;color:var(--ink);}
+  .media-tile-body a:hover{background:var(--ink);color:var(--paper);}
+  .cover-flag{display:inline-block;margin-top:8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:3px 10px;width:100%;text-align:center;}
+
+  .brochure-btn{display:inline-flex;align-items:center;gap:10px;}
+
+  .desktop-cta{display:flex;gap:14px;margin-top:8px;}
+  @media(max-width:700px){.desktop-cta{display:none;}}
+
+  /* ---- Photo tour / lightbox ---- */
+  .tour-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,8,.94);}
+  .tour-overlay.is-open{display:flex;flex-direction:column;}
+  .tour-topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;flex-shrink:0;}
+  .tour-count{color:#eae4d8;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;}
+  .tour-close{background:none;border:1px solid rgba(234,228,216,.4);color:#eae4d8;width:38px;height:38px;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .tour-close:hover{background:#eae4d8;color:#14120e;}
+  .tour-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:0 60px 20px;min-height:0;}
+  .tour-stage img,.tour-stage iframe{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border:0;}
+  .tour-stage iframe{width:min(90vw,900px);height:min(70vh,500px);}
+  .tour-caption{text-align:center;color:#c9c2b3;font-size:12.5px;letter-spacing:.4px;padding:0 0 22px;flex-shrink:0;}
+  .tour-nav{position:absolute;top:0;bottom:20px;width:56px;background:none;border:0;color:#eae4d8;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.75;}
+  .tour-nav:hover{opacity:1;}
+  .tour-prev{left:0;}
+  .tour-next{right:0;}
+  @media(max-width:640px){
+    .tour-stage{padding:0 42px 14px;}
+    .tour-nav{width:38px;font-size:20px;}
+  }
+{% endblock %}
+
+{% block content %}
+
+<section class="detail-wrap">
+  <div class="wrap">
+
+    <div class="back-row">
+      <a href="javascript:history.go(-1)" class="back-link">← Go Back</a>
+    </div>
+
+    {% if cover_media %}
+      <div class="detail-hero" data-tour-open data-tour-index="0">
+        <img src="{{ cover_media.get_preview_url }}" alt="{{ property.property_name }}">
+        <span class="media-zoom-icon"><svg viewBox="0 0 26 26" fill="none"><path d="M8 4H4v4M18 4h4v4M8 22H4v-4M18 22h4v-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    {% else %}
+      <div class="detail-hero-empty">No cover image available</div>
+    {% endif %}
+
+    <div class="detail-head">
+      <h1>{{ property.property_name }}</h1>
+      <div class="detail-price">{{ property.get_price_display }}</div>
+    </div>
+    <div class="detail-loc">{{ property.locality }}{% if property.locality and property.city %}, {% endif %}{{ property.city }}</div>
+
+    <div class="desktop-cta">
+      <a href="tel:{{ property.contact_phone }}" class="btn btn-gold">Call Now</a>
+      <a target="_blank" href="https://wa.me/{{ property.contact_whatsapp }}?text=Hi,%20I%20am%20interested%20in%20{{ property.property_name|urlencode }}" class="btn btn-line-light">WhatsApp</a>
+    </div>
+
+    <div class="highlight-row">
+      <div class="highlight-cell">
+        <strong>{{ property.get_unit_type_display }}</strong>
+        <small>Type</small>
+      </div>
+      <div class="highlight-cell">
+        <strong>{{ property.super_builtup_area|default:"—" }} {{ property.area_unit }}</strong>
+        <small>Area</small>
+      </div>
+      <div class="highlight-cell">
+        <strong>{{ property.get_furnishing_status_display }}</strong>
+        <small>Furnishing</small>
+      </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="detail-section">
+      <h6><svg viewBox="0 0 26 26" fill="none"><path d="M13 23s8-7.2 8-13.2A8 8 0 0 0 5 9.8C5 15.8 13 23 13 23Z" stroke-width="1.3"/><circle cx="13" cy="9.5" r="2.6" stroke-width="1.3"/></svg>Location</h6>
+      <p>{{ property.locality }}, {{ property.city }} — {{ property.pincode|default:"" }}</p>
+      {% if property.latitude and property.longitude %}
+        <a target="_blank" href="https://www.google.com/maps?q={{ property.latitude }},{{ property.longitude }}" class="btn btn-sm btn-line-light" style="margin-top:14px;">View on Google Maps</a>
+      {% endif %}
+    </div>
+
+    <!-- AMENITIES -->
+    {% if property.amenities.exists %}
+    <div class="detail-section">
+      <h6><svg viewBox="0 0 26 26" fill="none"><path d="M13 3l2.4 6.6L22 12l-6.6 2.4L13 21l-2.4-6.6L4 12l6.6-2.4L13 3Z" stroke-width="1.3" stroke-linejoin="round"/></svg>Amenities</h6>
+      <div class="amenity-row">
+        {% for amenity in property.amenities.all %}
+          <span class="amenity-pill">{{ amenity.name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- DESCRIPTION -->
+    <div class="detail-section">
+      <h6><svg viewBox="0 0 26 26" fill="none"><path d="M5 5h16v16H5z" stroke-width="1.3"/><path d="M8 10h10M8 14h10M8 18h6" stroke-width="1.3" stroke-linecap="round"/></svg>Description</h6>
+      {% if property.short_description %}<p style="font-weight:600;color:var(--ink);">{{ property.short_description }}</p>{% endif %}
+      <p>{{ property.detailed_description|default:""|linebreaks }}</p>
+    </div>
+
+    <!-- MEDIA GALLERY -->
+    {% if property.media.exists %}
+    <div class="detail-section">
+      <div class="tour-cta-row">
+        <h6 style="margin-bottom:0;"><svg viewBox="0 0 26 26" fill="none"><rect x="3" y="5" width="20" height="16" rx="1.5" stroke-width="1.3"/><path d="M3 17l5.5-6 4 4.5L17 11l6 6" stroke-width="1.3" stroke-linejoin="round"/></svg>Photos &amp; Media</h6>
+        <button type="button" class="tour-cta-btn" id="tourCtaBtn">
+          <svg viewBox="0 0 26 26" fill="none"><rect x="3" y="6" width="20" height="14" rx="1.5" stroke-width="1.3"/><circle cx="13" cy="13" r="4" stroke-width="1.3"/><path d="M9 6l1.4-2.2h5.2L17 6" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Click Here for Property Tour
+        </button>
+      </div>
+      <div class="media-grid" id="mediaGrid">
+        {% for media in property.media.all %}
+          <div class="media-tile">
+            {% if media.media_type == 'image' %}
+              <div class="media-img-wrap" data-tour-open data-tour-index="{{ forloop.counter0 }}">
+                <img src="{{ media.get_preview_url }}" alt="{{ media.title }}">
+                <span class="media-zoom-icon"><svg viewBox="0 0 26 26" fill="none"><path d="M8 4H4v4M18 4h4v4M8 22H4v-4M18 22h4v-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+            {% elif media.media_type == 'video' %}
+              <div class="media-img-wrap" data-tour-open data-tour-index="{{ forloop.counter0 }}">
+                <iframe src="{{ media.get_preview_url }}" loading="lazy" allowfullscreen></iframe>
+                <span class="media-zoom-icon"><svg viewBox="0 0 26 26" fill="none"><path d="M8 4H4v4M18 4h4v4M8 22H4v-4M18 22h4v-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+            {% elif media.media_type == 'doc' %}
+              <div class="media-doc">
+                <svg viewBox="0 0 26 26" fill="none"><path d="M7 3h9l5 5v15H7z" stroke-width="1.3" stroke-linejoin="round"/></svg>
+                <span style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;">Document</span>
+              </div>
+            {% endif %}
+            <div class="media-tile-body">
+              <p>{{ media.title|default:"Media" }}</p>
+              <!--<a href="{{ media.google_drive_url }}" target="_blank">Open</a>
+              {% if media.is_cover %}<span class="cover-flag">Cover</span>{% endif %}-->
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- BROCHURE -->
+    {% if property.brochure_drive_url %}
+    <div class="detail-section">
+      <h6><svg viewBox="0 0 26 26" fill="none"><path d="M13 3v14M8 12l5 5 5-5M5 21h16" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Brochure</h6>
+      <a href="{{ property.brochure_drive_url }}" target="_blank" class="btn btn-line-light brochure-btn">📎 Download Brochure</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- PHOTO TOUR LIGHTBOX -->
+<div class="tour-overlay" id="tourOverlay">
+  <div class="tour-topbar">
+    <span class="tour-count" id="tourCount"></span>
+    <button type="button" class="tour-close" id="tourClose" aria-label="Close">✕</button>
+  </div>
+  <div class="tour-stage">
+    <button type="button" class="tour-nav tour-prev" id="tourPrev" aria-label="Previous">‹</button>
+    <div id="tourStageContent" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;"></div>
+    <button type="button" class="tour-nav tour-next" id="tourNext" aria-label="Next">›</button>
+  </div>
+  <div class="tour-caption" id="tourCaption"></div>
+</div>
+
+{% endblock %}
+
+{% block sticky_cta %}
+  <a href="tel:{{ property.contact_phone }}" class="call">Call</a>
+  <a target="_blank" href="https://wa.me/{{ property.contact_whatsapp }}?text=Hi,%20I%20am%20interested" class="wa">WhatsApp</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  // Build the tour slide list straight from the media grid, in the same order it's rendered.
+  var slides = [];
+  {% if cover_media %}
+  slides.push({ type: 'image', src: '{{ cover_media.get_preview_url|escapejs }}', caption: '{{ property.property_name|escapejs }}' });
+  {% endif %}
+  {% for media in property.media.all %}
+    {% if media.media_type == 'image' %}
+  slides.push({ type: 'image', src: '{{ media.get_preview_url|escapejs }}', caption: '{{ media.title|default:""|escapejs }}' });
+    {% elif media.media_type == 'video' %}
+  slides.push({ type: 'video', src: '{{ media.get_preview_url|escapejs }}', caption: '{{ media.title|default:""|escapejs }}' });
+    {% endif %}
+  {% endfor %}
+
+  if (!slides.length) return;
+
+  var overlay = document.getElementById('tourOverlay');
+  var stage = document.getElementById('tourStageContent');
+  var caption = document.getElementById('tourCaption');
+  var count = document.getElementById('tourCount');
+  var current = 0;
+
+  function render() {
+    var s = slides[current];
+    stage.innerHTML = '';
+    var el;
+    if (s.type === 'video') {
+      el = document.createElement('iframe');
+      el.src = s.src;
+      el.setAttribute('allowfullscreen', '');
+      el.loading = 'lazy';
+    } else {
+      el = document.createElement('img');
+      el.src = s.src;
+      el.alt = s.caption || '';
+    }
+    stage.appendChild(el);
+    caption.textContent = s.caption || '';
+    count.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function open(index) {
+    current = ((index % slides.length) + slides.length) % slides.length;
+    render();
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    overlay.classList.remove('is-open');
+    stage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  function next() { open(current + 1); }
+  function prev() { open(current - 1); }
+
+  document.querySelectorAll('[data-tour-open]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var idx = parseInt(el.getAttribute('data-tour-index'), 10) || 0;
+      // Cover hero image is always slide 0 when it exists; grid indices are offset by 1 in that case.
+      {% if cover_media %}
+      var isHero = el.classList.contains('detail-hero');
+      open(isHero ? 0 : idx + 1);
+      {% else %}
+      open(idx);
+      {% endif %}
+    });
+  });
+
+  var ctaBtn = document.getElementById('tourCtaBtn');
+  if (ctaBtn) ctaBtn.addEventListener('click', function () { open(0); });
+
+  document.getElementById('tourClose').addEventListener('click', close);
+  document.getElementById('tourNext').addEventListener('click', next);
+  document.getElementById('tourPrev').addEventListener('click', prev);
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) close();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('is-open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  // Basic swipe support for mobile
+  var touchStartX = null;
+  overlay.addEventListener('touchstart', function (e) {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  overlay.addEventListener('touchend', function (e) {
+    if (touchStartX === null) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx > 40) prev();
+    else if (dx < -40) next();
+    touchStartX = null;
+  }, { passive: true });
+})();
+</script>
+{% endblock %}

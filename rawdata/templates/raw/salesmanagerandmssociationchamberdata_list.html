@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}
+{{ is_edit|yesno:'View Raw Data Upload,Add Raw Data Upload' }}
+{% endblock %}
+{% block page_title %}
+User Module
+{% endblock %}
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container-fluid mt-4">
+    <div class="text-center mb-3 border-bottom">
+        <h6 class="text-dark fw-bolder mb-1 lh-1"> Association Records (Association/Chamber Data)</h6>
+    </div>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Chamber Data List</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Company Name</th>
+                                <th>Contact Person</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rawdata in rawdata_list %}
+                            <tr>
+                                <td>{{ rawdata.CompanyName }}</td>
+                                <td>{{ rawdata.PersonName }}</td>
+                                <td>{{ rawdata.PersonEmailID1 }}</td>
+                                <td>{{ rawdata.PersonContact1 }}</td>
+                                <td>
+                                    <a href="{% url 'raw:rawdata-detail' pk=rawdata.id %}" 
+                                       class="btn btn-sm btn-primary">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">No chamber data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="pagination">
+                        <span class="step-links">
+                            {% if page_obj.has_previous %}
+                                <a href="?page=1">&laquo; first</a>
+                                <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+                            {% endif %}
+                            
+                            <span class="current">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                            </span>
+                            
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}">next</a>
+                                <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- Table -->
+    <div class="table-responsive mt-3">
+
+        <table class="table table-bordered table-striped table-hover mt-3 nowrap w-100">
+            <thead>
+                <tr>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-building"></i> Company
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-person"></i> Contact Person
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-person-badge"></i> Designation
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-envelope"></i> Email
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-telephone"></i> Phone
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-clock-history"></i> Last Modified
+                    </th>
+                    <th class="bg-dark bg-gradient text-white text-center">
+                        <i class="bi bi-activity"></i> Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="text-center">
+                {% for data in rawdata_list %}
+                <tr>
+                    <td>{{ data.CompanyName|default:"-" }}</td>
+                    <td>{{ data.PersonName|default:"-" }}</td>
+                    <td>{{ data.PersonDesignation.Title|default:"-" }}</td>
+                    <td>{{ data.PersonEmailID1|default:"-" }}</td>
+                    <td>{{ data.PersonContact1|default:"-" }}</td>
+                    <td>{{ data.LastModifiedTS|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'raw:rawdata-detail' data.pk %}"  class="btn btn-outline-dark btn-sm" > <i class="bi bi-eye-fill"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No raw data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="container-fluid mt-4 d-flex justify-content-end">
+            {% comment %} <a href="{% url 'raw:rawdata_list' %}" class="btn bg-gradient btn-dark btn-sm">
+                Export to AlphaData
+            </a> {% endcomment %}
+
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#upload-table').DataTable({
+                responsive: true,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                ordering: true
+            })
+        })
+    </script>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}

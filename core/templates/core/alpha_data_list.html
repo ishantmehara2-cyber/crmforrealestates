@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Alpha Data List
+{% endblock %}
+{% block page_title %}
+Alpha Data List
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+
+<div class="container-fluid mt-3">
+  <div class="row d-flex justify-content-center align-content-center">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0"><i class="bi bi-database me-2 text-primary"></i>Alpha Data Dashboard</h2>
+      </div>
+      <hr />
+
+      <!-- Compact Filter Form -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-3">
+          <form method="get" class="row g-2 align-items-end">
+            <!-- Topic Select -->
+            <div class="col-sm-5">
+              <label for="topic" class="form-label small text-dark mb-1">
+                <i class="bi bi-bookmark me-1"></i>Topic
+              </label>
+              <select name="topic" id="topic" class="form-select form-select-sm">
+                <option value="">All Topics</option>
+                {% for topic in topics %}
+                <option value="{{ topic.TopicId }}"
+                  {% if topic.TopicId|stringformat:"s" == request.GET.topic %}selected{% endif %}>
+                  {{ topic.TopicTitle }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Campaign Select -->
+            <div class="col-sm-5">
+              <label for="campaign" class="form-label small text-dark mb-1">
+                <i class="bi bi-megaphone me-1"></i>Campaign
+              </label>
+              <select name="campaign" id="campaign" class="form-select form-select-sm">
+                <option value="">All Campaigns</option>
+                {% for campaign in campaigns %}
+                <option value="{{ campaign.Id }}"
+                  {% if campaign.Id|stringformat:"s" == request.GET.campaign %}selected{% endif %}>
+                  {{ campaign.CampaignTitle }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="col-sm-2">
+              <button type="submit" class="btn btn-sm btn-dark bg-gradient w-100">
+                <i class="bi bi-funnel me-1"></i>Filter
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Compact Flash Messages -->
+      {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show py-2" role="alert">
+          <div class="d-flex align-items-center">
+            <i
+              class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'warning' %}bi-exclamation-triangle{% elif message.tags == 'error' %}bi-x-circle{% else %}bi-info-circle{% endif %} me-2"></i>
+            <div class="small">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-sm ms-auto" data-bs-dismiss="alert"
+              aria-label="Close"></button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="table-responsive mt-3">
+        <table id="campaignTable" class="table table-bordered table-sm align-middle text-nowrap">
+          <thead class="table-light text-center">
+            <tr>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-bullseye me-1"></i>Campaign Name
+              </th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-calendar-date me-1"></i>From Date
+              </th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-people-fill me-1"></i>Total Leads
+              </th>
+              <th class="bg-dark bg-gradient text-white text-center"><i
+                  class="bi bi-check-circle-fill me-1"></i>Assigned</th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-x-circle-fill me-1"></i>Unassigned
+              </th>
+              <th class="bg-dark bg-gradient text-white text-center"><i class="bi bi-gear-fill me-1"></i>Action</th>
+            </tr>
+          </thead>
+          <tbody class="text-center">
+            {% for campaign in campaign_summary %}
+            <tr>
+              <td>{{ campaign.CampaignTitle }}</td>
+              <td>{{ campaign.FromDate|date:'Y-m-d' }}</td>
+              <td>{{ campaign.total_leads }}</td>
+              <td class="text-success fw-semibold">{{ campaign.assigned_leads }}</td>
+              <td class="text-danger fw-semibold">{{ campaign.unassigned_leads }}</td>
+              <td>
+                {% if campaign.unassigned_leads > 0 %}
+                <a href="{% url 'core:auto_assign_to_sales_executives' %}?campaign={{ campaign.Id }}"
+                  class="btn btn-sm btn-outline-dark"
+                  onclick="return confirm('Assign unassigned leads from {{ campaign.CampaignTitle }}?');">
+                  <i class="bi bi-person-plus-fill me-1"></i>Assign
+                </a>
+                {% else %}
+                <span class="text-muted"><i class="bi bi-dash-circle"></i></span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-dark">No campaign data available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <script>
+        $(document).ready(function() {
+          $('#campaignTable').DataTable({
+            paging: true,
+            searching: true,
+            ordering: true,
+            lengthChange: false,
+            autoWidth: false
+          });
+        });
+      </script>
+      <div class="container-fluid py-4">
+        <!-- Section Header with Action Button -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-people-fill text-primary me-2"></i>Sales Team Performance
+          </h4>
+
+        </div>
+        <hr>
+
+        {% if user.IsActive %}
+        <div class="row g-4">
+          {% for user in users %}
+          <div class="col-md-6 col-lg-4">
+            <!-- Executive Card -->
+            <div class="card border shadow-sm h-100 rounded-3 hover-shadow transition-all">
+              <div class="card-body p-3">
+                <!-- Header with Avatar -->
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar bg-primary bg-opacity-10 text-primary rounded-circle flex-shrink-0">
+                    <span class="fs-5">{{ user.UserName|first|upper }}</span>
+                  </div>
+                  <div class="ms-3">
+                    <h6 class="mb-0 fw-semibold">{{ user.UserName }}</h6>
+                    <small class="text-muted">Sales Executive</small>
+                  </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-muted small">Assigned Leads</span>
+                  <span class="badge bg-primary rounded-pill">{{ user.assigned_count }}</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress mb-2" style="height: 6px;">
+                  <div class="progress-bar bg-primary" role="progressbar"
+                    style="width: {% widthratio user.assigned_count max_count 100 %}%"
+                    aria-valuenow="{{ user.assigned_count }}" aria-valuemin="0" aria-valuemax="{{ max_count }}">
+                  </div>
+                </div>
+
+                <!-- Performance Indicator -->
+                <div class="d-flex justify-content-between small">
+                  <span class="text-muted">Performance</span>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center p-5 bg-light rounded-3 border-dashed">
+          <div
+            class="avatar avatar-xl bg-light text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+            <i class="bi bi-people fs-3"></i>
+          </div>
+          <h5 class="text-dark mb-2">No Sales Executives</h5>
+          <p class="text-muted mb-4">There are currently no sales executives assigned to this campaign</p>
+          <button class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Add New Executive
+          </button>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+
+{% endblock %}

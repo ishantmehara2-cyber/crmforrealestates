@@ -1,0 +1,40 @@
+{
+  "about": {
+    "title": "About Dream Properties",
+    "tagline": "Your trusted real estate partner",
+    "description": "We help customers buy, sell and rent properties with transparency and professionalism.",
+    "vision": "To become India's most trusted property marketplace.",
+    "mission": "To simplify real estate transactions using technology."
+  },
+
+  "contact": {
+    "company_name": "Dream Properties Pvt Ltd",
+    "address": "Mumbai, Maharashtra, India",
+    "phone": "+91 90000 00000",
+    "email": "info@dreamproperties.com",
+    "whatsapp": "919000000000"
+  },
+
+  "services": [
+    {
+      "title": "Property Buying",
+      "description": "Assistance in purchasing residential and commercial properties."
+    },
+    {
+      "title": "Property Selling",
+      "description": "End-to-end support in marketing and selling properties."
+    },
+    {
+      "title": "Rental Management",
+      "description": "Tenant sourcing and rental documentation support."
+    },
+    {
+      "title": "Property Valuation",
+      "description": "Professional market-based property valuation."
+    },
+    {
+      "title": "Legal Assistance",
+      "description": "Documentation and legal verification services."
+    }
+  ]
+}

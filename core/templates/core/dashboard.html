@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}
+Core
+{% endblock %}
+{% block page_title %}
+Role Module
+{% endblock %}
+{% block app_css_files %}
+
+{% endblock %}
+{% block app_js_files %}
+
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/header.html' %}
+<div class="container my-4">
+    <h2 class="mb-4">Alpha Data Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Leads</h5>
+                    <p class="card-text fs-4">{{ total_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Active Leads</h5>
+                    <p class="card-text fs-4">{{ active_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Inactive Leads</h5>
+                    <p class="card-text fs-4">{{ inactive_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-dark mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Lead Value</h5>
+                    <p class="card-text fs-4">₹{{ total_lead_value }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leads by Campaign -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h5>Leads by Campaign</h5>
+            <ul class="list-group">
+                {% for item in leads_by_campaign %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ item.Campaign__CampaignTitle|default:"(None)" }}
+                    <span class="badge bg-primary rounded-pill">{{ item.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Leads by Topic -->
+        <div class="col-md-6">
+            <h5>Leads by Topic</h5>
+            <ul class="list-group">
+                {% for item in leads_by_topic %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ item.Topic__TopicTitle|default:"(None)" }}
+                    <span class="badge bg-success rounded-pill">{{ item.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Latest Leads -->
+    <div class="row">
+        <div class="col-md-12">
+            <h5>Latest Leads</h5>
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Company</th>
+                        <th>Person</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>City</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in latest_leads %}
+                    <tr>
+                        <td>{{ lead.id }}</td>
+                        <td>{{ lead.CompanyName }}</td>
+                        <td>{{ lead.PersonName }}</td>
+                        <td>{{ lead.PersonContactNumber1 }}</td>
+                        <td>{{ lead.PersonEmailId }}</td>
+                        <td>{{ lead.PersonCity }}</td>
+                        <td>{{ lead.CreatedTs|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="container my-4">
+    <h2 class="mb-4">Alpha Data Dashboard</h2>
+
+    <!-- 🔹 TOTAL INFORMATION CARDS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Leads</h5>
+                    <p class="card-text fs-4">{{ total_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Active Leads</h5>
+                    <p class="card-text fs-4">{{ active_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Inactive Leads</h5>
+                    <p class="card-text fs-4">{{ inactive_leads }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-dark mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Lead Value</h5>
+                    <p class="card-text fs-4">₹{{ total_lead_value|floatformat:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 SALESPERSON-WISE LEADS INFO -->
+    <h4 class="mb-3">Salesperson-wise Summary (Created By)</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Salesperson</th>
+                    <th>Leads Added</th>
+                    <th>Total Lead Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for person in leads_by_salesperson %}
+                <tr>
+                    <td>{{ person.CreatedBy__FullName|default:"(Unassigned)" }}</td>
+                    <td>{{ person.lead_count }}</td>
+                    <td>₹{{ person.total_value|default:0|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include 'core/includes/footer.html' %}
+{% endblock %}
+
+{% block OtherJQueryScript %}
+
+{% endblock %}

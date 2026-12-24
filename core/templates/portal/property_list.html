@@ -1,0 +1,203 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Properties | {% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estate" }}{% endif %}{% endblock %}
+{% block nav_properties_class %}class="current"{% endblock %}
+
+{% block extra_css %}
+  .listing-wrap{padding:70px 0 140px;}
+  .listing-grid{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start;}
+  @media(max-width:900px){.listing-grid{grid-template-columns:1fr;}}
+
+  /* ---- Filter panel ---- */
+  .filter-panel{background:var(--cream);border:1px solid var(--line);padding:32px 26px;position:sticky;top:110px;}
+  .filter-panel h5{font-family:'Fraunces',serif;font-size:18px;font-weight:400;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .filter-field{margin-bottom:20px;}
+  .filter-field label{display:block;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;font-weight:600;}
+  .filter-field select{width:100%;border:none;border-bottom:1px solid var(--line);background:transparent;padding:8px 0;font-family:'Inter',sans-serif;font-size:14.5px;color:var(--ink);cursor:pointer;}
+  .filter-field select:focus{outline:none;border-bottom-color:var(--gold-deep);}
+  .filter-panel .btn{width:100%;justify-content:center;margin-top:6px;}
+
+  /* ---- Result header ---- */
+  .result-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:34px;flex-wrap:wrap;gap:10px;}
+  .result-head h2{font-family:'Fraunces',serif;font-size:24px;font-weight:400;}
+  .result-head span{color:var(--gold-deep);font-style:italic;}
+  .result-count{font-size:12.5px;color:var(--ink-soft);letter-spacing:.3px;}
+
+  /* ---- Listing card ---- */
+  .listing-card{display:grid;grid-template-columns:300px 1fr;background:var(--paper);border:1px solid var(--line);margin-bottom:22px;overflow:hidden;transition:box-shadow .35s ease;}
+  .listing-card:hover{box-shadow:0 26px 50px -22px rgba(21,19,17,0.22);}
+  @media(max-width:760px){.listing-card{grid-template-columns:1fr;}}
+  .listing-img{height:100%;min-height:220px;overflow:hidden;position:relative;}
+  .listing-img img{width:100%;height:100%;object-fit:cover;}
+  .listing-body{padding:26px 30px;display:flex;flex-direction:column;}
+  .listing-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px;}
+  .listing-top h3{font-family:'Fraunces',serif;font-size:20px;font-weight:400;}
+  .listing-price{font-family:'Fraunces',serif;font-size:19px;color:var(--gold-deep);white-space:nowrap;}
+  .listing-loc{font-size:12.5px;color:var(--ink-soft);letter-spacing:.3px;margin-bottom:16px;text-transform:uppercase;}
+  .listing-specs{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft);margin-bottom:16px;}
+  .listing-specs span{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--line);}
+  .listing-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.65;margin-bottom:18px;flex:1;}
+  .listing-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);}
+  .listing-posted{font-size:11.5px;color:var(--stone-mid);text-transform:uppercase;letter-spacing:.4px;}
+  .listing-link{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600;color:var(--gold-deep);border-bottom:1px solid var(--gold-deep);padding-bottom:2px;}
+
+  .empty-state{padding:60px 30px;text-align:center;background:var(--cream);border:1px solid var(--line);color:var(--ink-soft);}
+
+  /* ---- Pagination ---- */
+  .trimurti-pagination{display:flex;justify-content:center;gap:6px;margin-top:50px;flex-wrap:wrap;}
+  .trimurti-pagination a, .trimurti-pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 10px;font-size:13px;color:var(--ink-soft);border:1px solid transparent;}
+  .trimurti-pagination a:hover{border-color:var(--line);color:var(--ink);}
+  .trimurti-pagination .active{color:var(--paper);background:var(--ink);}
+{% endblock %}
+
+{% block content %}
+
+<section class="page-banner">
+  <div class="wrap">
+    <div class="eyebrow on-dark">Our Listings</div>
+    <h1>Every address, <em>verified</em> and ready to view.</h1>
+    <div class="breadcrumb-trail">
+      <a href="{% url 'portal_home' %}">Home</a> / <span>Properties</span>
+    </div>
+  </div>
+</section>
+
+<section class="listing-wrap">
+  <div class="wrap">
+    <div class="listing-grid">
+
+      <!-- ================= FILTER SIDEBAR ================= -->
+      <aside class="filter-panel">
+        <h5>Refine Search</h5>
+        <form method="get">
+          <div class="filter-field">
+            <label>Category</label>
+            <select name="category">
+              <option value="">All Categories</option>
+              {% for value, label in category_choices %}
+                <option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Property Type</label>
+            <select name="sub_type">
+              <option value="">Any Type</option>
+              {% for value, label in sub_type_choices %}
+                <option value="{{ value }}" {% if request.GET.sub_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Transaction</label>
+            <select name="transaction">
+              <option value="">Any Transaction</option>
+              {% for value, label in transaction_choices %}
+                <option value="{{ value }}" {% if request.GET.transaction == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Project Type</label>
+            <select name="project_type">
+              <option value="">Any Project</option>
+              {% for value, label in project_type_choices %}
+                <option value="{{ value }}" {% if request.GET.project_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Unit Type</label>
+            <select name="unit_type">
+              <option value="">Any Unit</option>
+              {% for value, label in unit_type_choices %}
+                <option value="{{ value }}" {% if request.GET.unit_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Furnishing</label>
+            <select name="furnishing">
+              <option value="">Any Furnishing</option>
+              {% for value, label in furnishing_choices %}
+                <option value="{{ value }}" {% if request.GET.furnishing == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-gold">Apply Filters</button>
+        </form>
+      </aside>
+
+      <!-- ================= LISTINGS ================= -->
+      <div>
+        <div class="result-head">
+          <h2>Showing <span>{{ page_obj.paginator.count }}</span> Properties</h2>
+          <div class="result-count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+        </div>
+
+        {% for item in property_cards %}
+          <div class="listing-card reveal in">
+            <div class="listing-img">
+              {% if item.cover and item.cover.get_preview_url %}
+                <img src="{{ item.cover.get_preview_url }}" alt="{{ item.property.property_name }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop';">
+              {% else %}
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format&fit=crop" alt="{{ item.property.property_name }}">
+              {% endif %}
+            </div>
+            <div class="listing-body">
+              <div class="listing-top">
+                <h3>{{ item.property.property_name }}</h3>
+                <div class="listing-price">{{ item.property.get_price_display }}</div>
+              </div>
+              <div class="listing-loc">{{ item.property.locality }}{% if item.property.locality and item.property.city %}, {% endif %}{{ item.property.city }}</div>
+
+              <div class="listing-specs">
+                {% if item.property.property_category %}<span>{{ item.property.get_property_category_display }}</span>{% endif %}
+                {% if item.property.sub_type %}<span>{{ item.property.get_sub_type_display }}</span>{% endif %}
+                {% if item.property.project_type %}<span>{{ item.property.get_project_type_display }}</span>{% endif %}
+                <span>{{ item.property.get_unit_type_display }}</span>
+                <span>{{ item.property.super_builtup_area|default:"—" }} {{ item.property.area_unit }}</span>
+                <span>{{ item.property.get_furnishing_status_display }}</span>
+                <span>{{ item.property.get_transaction_type_display }}</span>
+              </div>
+
+              <p class="listing-desc">{{ item.property.short_description|default:""|truncatewords:22 }}</p>
+
+              <div class="listing-foot">
+                <span class="listing-posted">Posted {{ item.days_ago }} day{{ item.days_ago|pluralize }} ago</span>
+                <a href="{% url 'public_property_detail' website_slug=item.property.website_slug %}" class="listing-link">View Details →</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state">No properties match these filters yet — try widening your search.</div>
+        {% endfor %}
+
+        {% if page_obj.paginator.num_pages > 1 %}
+          <nav class="trimurti-pagination">
+            {% if page_obj.has_previous %}
+              <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">← Prev</a>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+              <a href="?page={{ num }}{% if querystring %}&{{ querystring }}{% endif %}"
+                class="{% if page_obj.number == num %}active{% endif %}">{{ num }}</a>
+            {% endfor %}
+            {% if page_obj.has_next %}
+              <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Next →</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

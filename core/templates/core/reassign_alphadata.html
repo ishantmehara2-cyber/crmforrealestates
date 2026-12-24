@@ -1,0 +1,1172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block app_title %}Core{% endblock %}
+{% block page_title %}Reassign Alpha Data{% endblock %}
+
+{% block app_css_files %}
+<style>
+    /* Copy all CSS styles from first code here */
+    :root {
+        --sky-blue: #0ea5e9;
+        --sky-blue-light: #7dd3fc;
+        --sky-blue-dark: #0369a1;
+        --sky-blue-bg: #f0f9ff;
+        --navy-dark: #1e293b;
+        --gray-light: #f8fafc;
+        --text-dark: #334155;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--sky-blue-bg);
+        color: var(--text-dark);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles (from first code) */
+    #sidebar {
+        background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sky-blue-dark) 100%);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    #sidebar.collapsed {
+        width: 80px;
+    }
+
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+        display: none !important;
+    }
+
+    #sidebar.collapsed .nav-item {
+        justify-content: center !important;
+        padding: 0.75rem !important;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--sky-blue);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+    }
+
+    .sidebar-brand-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+        overflow-y: auto;
+        height: calc(100vh - 200px);
+    }
+
+    .nav-item {
+        margin: 0.25rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 0.75rem 1rem;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .nav-item.active {
+        background: var(--sky-blue);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-link:hover {
+        color: white !important;
+    }
+
+    .nav-icon {
+        font-size: 1.2rem;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .nav-item-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .dropdown-arrow {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+    }
+
+    .dropdown-arrow.rotated {
+        transform: rotate(180deg);
+    }
+
+    .submenu {
+        padding-left: 2.5rem;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+    }
+
+    .submenu.show {
+        max-height: 500px;
+    }
+
+    .submenu-item {
+        padding: 0.5rem 1rem;
+        margin: 0.25rem 0;
+        border-radius: 6px;
+    }
+
+    .submenu-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .submenu-item.active {
+        background: rgba(14, 165, 233, 0.2);
+        color: var(--sky-blue-light);
+    }
+
+    /* User Profile in Sidebar */
+    .sidebar-user {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--sky-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+        border: 2px solid var(--sky-blue-light);
+    }
+
+    .user-info-text h6 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .user-info-text small {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    .user-dropdown-toggle::after {
+        display: none;
+    }
+
+    /* Main Content Area */
+    #main-content {
+        margin-left: 260px;
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+    }
+
+    #main-content.expanded {
+        margin-left: 80px;
+    }
+
+    /* Top Header */
+    .top-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        color: var(--sky-blue);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--sky-blue-bg);
+    }
+
+    .search-box {
+        position: relative;
+        max-width: 400px;
+    }
+
+    .search-box input {
+        padding: 0.5rem 1rem 0.5rem 2.5rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ef4444;
+        color: white;
+        font-size: 0.7rem;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Status Bar */
+    .status-bar {
+        background: linear-gradient(90deg, var(--sky-blue-dark), var(--sky-blue));
+        color: white;
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+        border-bottom: 2px solid white;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    /* Content Styling */
+    .content-wrapper {
+        padding: 2rem;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.1);
+    }
+
+    .card-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.25rem 1.5rem;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .card-title {
+        color: var(--navy-dark);
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Form Styling */
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--sky-blue);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+        border: none;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--sky-blue-dark), #075985);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        transform: translateY(-2px);
+    }
+
+    /* Table Styling */
+    .table {
+        --bs-table-bg: transparent;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: linear-gradient(180deg, var(--sky-blue-dark), var(--sky-blue));
+        color: white;
+        border: none;
+        padding: .75rem 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--sky-blue-bg);
+    }
+
+    /* Badge Styling */
+    .badge {
+        padding: 0.35em 0.65em;
+        font-weight: 500;
+        font-size: 0.85em;
+        border-radius: 6px;
+    }
+
+    /* Custom status badges */
+    .badge[class*="status-"] {
+        color: #fff;
+    }
+
+    .status-no-status {
+        background-color: #6c757d;
+    }
+
+    .status-interested,
+    .status-paymentreceived,
+    .status-whatsapp-done,
+    .status-confirm {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .status-generation,
+    .status-call-later {
+        background: linear-gradient(135deg, #0dcaf0, #0aa2c0);
+        color: #000;
+    }
+
+    .status-assignment,
+    .status-mail-done {
+        background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+    }
+
+    .status-pendingfirstattend,
+    .status-notreceived {
+        background: linear-gradient(135deg, #ffc107, #e6a900);
+        color: #000;
+    }
+
+    .status-pitch {
+        background: linear-gradient(135deg, #6f42c1, #5a32a3);
+    }
+
+    .status-proposal {
+        background: linear-gradient(135deg, #6610f2, #520dc2);
+    }
+
+    .status-u-consideration {
+        background: linear-gradient(135deg, #fd7e14, #e96c00);
+    }
+
+    .status-u-consideration-rejected,
+    .status-call-not-received,
+    .status-not-interested {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .status-negotiation {
+        background: linear-gradient(135deg, #20c997, #199d76);
+    }
+
+    .status-terminated {
+        background: linear-gradient(135deg, #212529, #000);
+    }
+
+    /* Property tooltip */
+    .property-tooltip {
+        cursor: help;
+    }
+
+    /* Selected Count Bar */
+    #selectedCountBar {
+        z-index: 1030;
+        border-radius: 8px 8px 0 0;
+        padding: 0.75rem 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: auto;
+        min-width: 300px;
+    }
+
+    /* Loading Indicators */
+    #loadingIndicator, #exportLoading {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        #sidebar {
+            transform: translateX(-100%);
+        }
+        
+        #sidebar.show {
+            transform: translateX(0);
+        }
+        
+        #main-content {
+            margin-left: 0 !important;
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .sidebar-overlay.show {
+            display: block;
+        }
+        
+        .content-wrapper {
+            padding: 1rem;
+        }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--sky-blue-light);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--sky-blue);
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay"></div>
+
+<!-- Sidebar (from first code) -->
+<div id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand d-flex align-items-center gap-3">
+        <div class="sidebar-brand-icon">
+            {% if logo %}
+            <img src="{{ logo.url }}" alt="{{ tenant_name }}" style="max-height: 32px; max-width: 32px;">
+            {% else %}
+            <i class="bi bi-building"></i>
+            {% endif %}
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="fw-bold">{% if tenant %}{{ tenant.CompanyName }}{% else %}{{ tenant_name|default:"Trimurti Estates" }}{% endif %}</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+        {% if request.session.user_role and request.session.user_permissions %}
+
+        <!-- Sales Executive -->
+        {% if request.session.user_permissions.CanAccessSalesExecutive %}
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'core:my_assignments' %}">
+                <i class="nav-icon bi bi-clipboard-check"></i>
+                <span class="nav-item-text">My Assignments</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Assign / Reassign Customer (OUTSIDE) - Make this active for current page -->
+        {% if request.session.user_permissions.CanAccessAssignment %}
+        <div class="nav-item active">
+            <a class="nav-link" href="{% url 'core:reassign_alphadata' %}">
+                <i class="nav-icon bi bi-arrow-left-right"></i>
+                <span class="nav-item-text">Assign / Reassign </span>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Master : Role / User / Company / Property -->
+        {% if request.session.user_permissions.CanAccessMaster %}
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'core:role_list' %}">
+                <i class="nav-icon bi bi-person-badge"></i>
+                <span class="nav-item-text">Role</span>
+            </a>
+        </div>
+
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'core:user_list' %}">
+                <i class="nav-icon bi bi-people"></i>
+                <span class="nav-item-text">User</span>
+            </a>
+        </div>
+
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'core:company_list' %}">
+                <i class="nav-icon bi bi-building"></i>
+                <span class="nav-item-text">Company</span>
+            </a>
+        </div>
+
+        <div class="nav-item">
+            <a class="nav-link" href="{% url 'core:property_list' %}">
+                <i class="nav-icon bi bi-house-door"></i>
+                <span class="nav-item-text">Property</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Utilities -->
+       {% if request.session.user_permissions.CanAccessAssignment %}
+<div class="nav-item">
+    <a class="nav-link" href="{% url 'core:datasource' %}">
+        <i class="nav-icon bi bi-database"></i>
+        <span class="nav-item-text">Data Source</span>
+    </a>
+</div>
+{% endif %}
+
+
+        <!-- Dashboard -->
+        {% if request.session.user_permissions.CanAccessCore %}
+        <div class="nav-item">
+            <a class="nav-link" target="_blank" href="{% url 'dashboard:admin_dashboard' %}">
+                <i class="nav-icon bi bi-clipboard-data"></i>
+                <span class="nav-item-text">Admin Dashboard</span>
+            </a>
+        </div>
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+    <!-- User Profile -->
+    <div class="sidebar-user">
+        <div class="d-flex align-items-center gap-3">
+            <div class="user-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="user-info-text">
+                <h6>{{ user.UserName }}</h6>
+                <small>{{ user.UserRole.RoleTitle }}</small>
+            </div>
+            <div class="dropdown ms-auto">
+                <button class="user-dropdown-toggle btn btn-link text-white p-0" type="button" 
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-key me-2"></i>Reset Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div id="main-content">
+    <!-- Top Header -->
+    <div class="top-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="search-box">
+                <i class="search-icon bi bi-search"></i>
+                <input type="text" class="form-control form-control-sm" placeholder="Search...">
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <button class="btn btn-outline-primary btn-sm position-relative">
+                <i class="bi bi-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    {{ user.UserName }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li class="px-3 py-2">
+                        <strong>{{ user.UserName }}</strong><br>
+                        <small class="text-muted">{{ user.UserRole.RoleTitle }}</small>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person me-2"></i>My Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-key me-2"></i>Reset Password
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item text-danger" href="{% url 'core:logout_view' %}">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar d-flex justify-content-between align-items-center">
+        <div>
+            <span class="status-indicator"></span>
+            <span>Server Status: <strong>Online</strong></span>
+        </div>
+        <div>
+            <i class="bi bi-clock me-1"></i>
+            <span id="liveDateTime"></span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title">Reassign Alpha Data</h5>
+                <div>
+                    <button type="button" class="btn btn-success btn-sm" id="exportBtn">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Export to Excel
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Loading indicator -->
+                <div id="loadingIndicator" class="text-center py-5" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading data, please wait...</p>
+                </div>
+
+                <!-- Export loading indicator -->
+                <div id="exportLoading" class="text-center py-3" style="display: none;">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Exporting...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Preparing your export, please wait...</p>
+                </div>
+
+                <!-- Flash messages placeholder for AJAX -->
+                <div id="ajaxMessageBox"></div>
+
+                <!-- Step 1: Select Current Assigned User -->
+                <form method="get" class="row g-3 mb-4" id="filterForm">
+                    <div class="col-md-3">
+                        <label for="current_user" class="form-label">
+                            <i class="bi bi-person-badge-fill text-dark me-1"></i>Current Assigned User
+                        </label>
+                        <select name="current_user" id="current_user" class="form-select form-select-sm">
+                            <option value="">-- Select Assigned User --</option>
+                            <option value="null" {% if selected_user_id == 'null' %}selected{% endif %}>Not Assigned</option>
+                            {% for user in users %}
+                            <option value="{{ user.id }}"
+                                {% if selected_user_id|stringformat:"s" == user.id|stringformat:"s" %}selected{% endif %}>
+                                {{ user.UserName }} ({{ user.assign_count }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status_filter" class="form-label">
+                            <i class="bi bi-filter-circle text-dark me-1"></i>Status Filter
+                        </label>
+                        <select name="status_filter" id="status_filter" class="form-select form-select-sm">
+                            <option value="">-- All Statuses --</option>
+                            <option value="no_status" {% if selected_status == 'no_status' %}selected{% endif %}>No Status</option>
+                            {% for status in status_values %}
+                            <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 align-self-end">
+                        <button type="submit" class="btn btn-primary btn-sm" id="applyFilters">
+                            <i class="bi bi-funnel-fill me-1"></i>Apply Filters
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm ms-2" onclick="clearFilters()">
+                            <i class="bi bi-x-circle me-1"></i>Clear
+                        </button>
+                    </div>
+                </form>
+
+                <div id="contentArea">
+                    {% if alpha_data %}
+                    <!-- Step 2: Reassign Form -->
+                    <form id="reassignForm" method="post" action="{% url 'core:reassign_alphadata' %}">
+                        {% csrf_token %}
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="reassign_to" class="form-label">
+                                    <i class="bi bi-arrow-repeat text-dark me-1"></i>Reassign To
+                                </label>
+                                <select name="reassign_to" id="reassign_to" class="form-select form-select-sm" required>
+                                    <option value="">-- Select New User --</option>
+                                    <option value="null">Not Assigned</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}">{{ user.UserName }} ({{ user.assign_count }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 align-self-end">
+                                <button type="submit" class="btn btn-primary btn-sm" id="reassignBtn">
+                                    <i class="bi bi-send-check-fill me-1"></i>Reassign Selected
+                                </button>
+                                <span class="ms-2 text-muted small" id="selectedCountText">0 selected</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Table -->
+                        <div class="table-responsive mt-3">
+                            <table class="table table-hover align-middle" id="reassignTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center"><input type="checkbox" id="select_all" title="Select All"></th>
+                                        <th>ID</th>
+                                        <th>Actions</th>
+                                        <th>Data Source</th>
+                                        <th>Assigned</th>
+                                        <th>Status</th>
+                                        <th>Company</th>
+                                        <th>Person</th>
+                                        <th>Phone No</th>
+                                        <th>Email Id</th>
+                                        <th>Property</th>
+                                        <th>Last Modified</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for data in alpha_data %}
+                                    <tr class="selectable-row" data-id="{{ data.id }}">
+                                        <td class="text-center"><input type="checkbox" name="alpha_ids" value="{{ data.id }}"></td>
+                                        <td class="text-center">{{ data.id }}</td>
+                                        <!-- Actions -->
+                            <td>
+                                <a href="{% url 'core:assignment_detail' data.id %}" 
+                                   class="action-btn btn btn-sm btn-outline-primary me-1"
+                                   title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-dark small px-2 py-1">
+                                                {{ data.DataSource.DataSourceName|default:"Unknown" }}
+                                            </span>
+                                        </td>
+                                        
+                                        <td>
+                                            {% if data.InsertedBy %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle-fill me-1"></i>{{ data.InsertedBy.UserName }}
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle-fill me-1"></i>Not Assigned
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center text-dark">
+                                            {% if data.latest_status_text %}
+                                            <span class="badge bg-dark status-{{ data.latest_status_text|lower|cut:' '|cut:'-' }}">
+                                                {{ data.latest_status_text }}
+                                            </span>
+                                            {% if data.latest_substatus_text %}
+                                            <br><small class="text-dark">{{ data.latest_substatus_text }}</small>
+                                            {% endif %}
+                                            {% else %}
+                                            <span class="badge status-no-status">No Status</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ data.company.CompanyName|default:"-"|truncatechars:30 }}</td>
+                                        <td>{{ data.customer_name|default:"-"|truncatechars:30 }}</td>
+                                        <td>{{ data.customer_mobile|default:"-" }}</td>
+                                        <td>{{ data.customer_email|default:"-"|truncatechars:20 }}</td>
+                                        <td class="text-center">
+                                            {% if data.property %}
+                                            <div class="property-tooltip" data-bs-toggle="tooltip" 
+                                                title="{{ data.property.property_name }}
+                                                Category: {{ data.property.property_category|title }}
+                                                Type: {{ data.property.unit_type }}">
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-building me-1"></i>{{ data.property.property_code|default:"PROP" }}
+                                                </span>
+                                                <br>
+                                                <small class="text-muted">{{ data.property.property_name|truncatechars:12 }}</small>
+                                            </div>
+                                            {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-building-slash me-1"></i>No Property
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">{{ data.ModifiedTs|date:"M d, Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination controls -->
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="text-muted small">
+                                Showing {{ alpha_data|length }} records
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadMore()" id="loadMoreBtn">
+                                    <i class="bi bi-arrow-down-circle me-1"></i>Load More
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info">Please select an assigned user to view records.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected Count Floating Bar -->
+    <div id="selectedCountBar" class="position-fixed bottom-0 start-50 translate-middle-x mb-3" style="display: none;">
+        <div class="btn btn-primary d-flex justify-content-between align-items-center shadow">
+            <div><strong><span id="selectedCount">0</span></strong> rows selected</div>
+            <button class="btn btn-light btn-sm ms-3" onclick="clearSelection()">
+                <i class="bi bi-x-circle"></i> Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2019-2025. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Sidebar Toggle (from first code)
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+    
+    sidebarToggle.addEventListener('click', function() {
+        if (window.innerWidth < 992) {
+            sidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+        } else {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+    });
+    
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('show');
+        sidebarOverlay.classList.remove('show');
+    });
+    
+    // Real-time clock
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        };
+        document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    // Set active menu based on current URL
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentUrl = window.location.pathname;
+        const navItems = document.querySelectorAll('.nav-link');
+        
+        navItems.forEach(function(item) {
+            if (item.getAttribute('href') === currentUrl) {
+                item.closest('.nav-item').classList.add('active');
+            }
+        });
+    });
+
+    // Rest of your existing JavaScript (from second code) goes here...
+    // Initialize tooltips
+    $(function () {
+        $('[data-bs-toggle="tooltip"]').tooltip();
+    });
+
+    // Global variables for pagination
+    let currentPage = 1;
+    let isLoading = false;
+    let hasMore = true;
+
+    $(document).ready(function() {
+        // Show loading indicator when filters are applied
+        $('#filterForm').on('submit', function() {
+            $('#loadingIndicator').show();
+            $('#contentArea').hide();
+        });
+
+        // Initialize DataTable
+        initializeDataTable();
+        
+        // Update selected count text
+        function updateSelectedCount() {
+            let count = $('input[name="alpha_ids"]:checked').length;
+            $('#selectedCount').text(count);
+            $('#selectedCountText').text(count + ' selected');
+            $('#selectedCountBar').toggle(count > 0);
+        }
+
+        // Event handlers
+        $('#select_all').on('click', function() {
+            var isChecked = this.checked;
+            $('input[name="alpha_ids"]').each(function() {
+                this.checked = isChecked;
+                $(this).trigger('change');
+            });
+        });
+
+        $(document).on('change', 'input[name="alpha_ids"]', updateSelectedCount);
+
+        // AJAX Form Submit
+        $("#reassignForm").on("submit", function(e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+            let url = $(this).attr("action");
+            
+            // Disable button during processing
+            $('#reassignBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> Processing...');
+            
+            $("#ajaxMessageBox").html('<div class="alert alert-info">Processing...</div>');
+            
+            $.ajax({
+                url: url,
+                type: "POST",
+                data: formData,
+                success: function(response) {
+                    let box = $("#ajaxMessageBox");
+                    if (response.status === "success") {
+                        box.html(`<div class="alert alert-success alert-dismissible fade show">${response.message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`);
+                        // Reload page to refresh data
+                        setTimeout(() => location.reload(), 1200);
+                    } else {
+                        box.html(`<div class="alert alert-warning alert-dismissible fade show">${response.message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`);
+                        $('#reassignBtn').prop('disabled', false).html('<i class="bi bi-send-check-fill me-1"></i>Reassign Selected');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    let errorMsg = "Something went wrong. Try again.";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+                    $("#ajaxMessageBox").html(`<div class="alert alert-danger alert-dismissible fade show">${errorMsg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`);
+                    $('#reassignBtn').prop('disabled', false).html('<i class="bi bi-send-check-fill me-1"></i>Reassign Selected');
+                }
+            });
+        });
+
+        // Export to Excel functionality
+        $('#exportBtn').on('click', function() {
+            exportToExcel();
+        });
+    });
+
+    function initializeDataTable() {
+        $('#reassignTable').DataTable({
+            pageLength: 25,
+            lengthMenu: [[25, 50, 100, 10000], [25, 50, 100, 10000]],
+            ordering: true,
+            responsive: true,
+            order: [[10, 'desc']],
+            columnDefs: [{
+                orderable: false,
+                targets: [0]
+            }],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search records..."
+            },
+            dom: '<"top"f>rt<"bottom"lip><"clear">',
+            processing: true,
+            serverSide: false
+        });
+    }
+
+    function clearFilters() {
+        $('#current_user').val('');
+        $('#status_filter').val('');
+        $('#filterForm').submit();
+    }
+
+    function clearSelection() {
+        $('input[name="alpha_ids"]').prop('checked', false);
+        $('#select_all').prop('checked', false);
+        updateSelectedCount();
+    }
+
+    function loadMore() {
+        if (isLoading || !hasMore) return;
+        
+        isLoading = true;
+        $('#loadMoreBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> Loading...');
+        
+        currentPage++;
+        
+        // Implement AJAX loading for more records if needed
+        setTimeout(() => {
+            isLoading = false;
+            $('#loadMoreBtn').prop('disabled', false).html('<i class="bi bi-arrow-down-circle me-1"></i>Load More');
+            // For now, just show a message
+            alert('Pagination would be implemented here with backend support');
+        }, 1000);
+    }
+
+    function exportToExcel() {
+        // Show loading indicator
+        $('#exportLoading').show();
+        
+        // Get current filter parameters
+        const currentUser = $('#current_user').val();
+        const statusFilter = $('#status_filter').val();
+        
+        // Build URL with parameters
+        let url = "{% url 'core:export_alphadata_xlsx' %}";
+        url += `?current_user=${currentUser}&status_filter=${statusFilter}`;
+        
+        // Create a hidden iframe to trigger download
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = url;
+        
+        iframe.onload = function() {
+            $('#exportLoading').hide();
+            document.body.removeChild(iframe);
+        };
+        
+        document.body.appendChild(iframe);
+    }
+</script>
+{% endblock %}

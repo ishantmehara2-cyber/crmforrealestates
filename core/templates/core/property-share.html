@@ -1,0 +1,306 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ property.property_name }} | Property Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body { background:#f8f9fa; }
+
+        .hero-img {
+            height: 280px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+        }
+
+        .price-tag {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #198754;
+        }
+
+        .sticky-cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #ddd;
+            /*padding: 10px;*/
+            z-index: 999;
+        }
+
+        .amenity {
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+
+        .media-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 160px;
+            border-radius: 6px;
+        }
+		body {
+    background: #f8f9fa;
+}
+
+.card,
+.card-body,
+.container {
+    background-color: #ffffff !important;
+}
+
+iframe {
+    background-color: #f8f9fa !important;
+}
+.media-card {
+    height: 100%;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container my-4 mb-5">
+
+ <!-- HERO -->
+{% if cover_media %}
+<div class="card mb-3 border-0 shadow-sm media-card">
+    <div class="card-body p-0 bg-light rounded">
+
+        <img src="{{ cover_media.get_preview_url }}" class="w-100 rounded" style="height:280px; object-fit:cover;">
+		
+		<!--<iframe
+            src="{{ cover_media.get_preview_url }}"
+            class="w-100 rounded"
+            style="height:280px;border:0;background:#f1f3f5;"
+            allowfullscreen
+            loading="lazy">  https://lh3.googleusercontent.com/d/15wAOFEAIAIgVBaL55vd89k2ZeM0MVUJZ
+        </iframe>-->
+
+    </div>
+</div>
+{% else %}
+<div class="d-flex align-items-center justify-content-center mb-3"
+     style="height:280px;background:#e9ecef;border-radius:12px;">
+    <i class="bi bi-house-door fs-1 text-muted"></i>
+</div>
+{% endif %}
+	
+
+
+    <h4 class="fw-bold"> {{ property.property_name }}</h4>
+
+    <p class="text-muted mb-1">
+        <i class="bi bi-geo-alt"></i>
+        {{ property.locality }}, {{ property.city }}
+    </p>
+
+    <div class="price-tag">{{ property.get_price_display }}</div>
+
+    <!-- HIGHLIGHTS -->
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-6">
+                    <strong>{{ property.unit_type }}</strong><br>
+                    <small>Type</small>
+                </div>
+				<div class="col-6">
+                    <strong>{{ property.furnishing_status|title }}</strong><br>
+                    <small>Furnishing</small>
+                </div>
+				
+
+		
+
+
+            </div>
+        </div>
+    </div>
+	
+	    <!-- HIGHLIGHTS -->
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row text-center">
+
+				
+        {% if property.super_builtup_area %}
+                <div class="col-4">
+                    <strong>{{ property.super_builtup_area }} {{ property.area_unit }}</strong><br>
+                    <small>Super Built Up Area</small>
+                </div>
+        {% endif %}
+        {% if property.builtup_area %}
+                <div class="col-4">
+                    <strong>{{ property.builtup_area }} {{ property.area_unit }}</strong><br>
+                    <small>Built Up Area</small>
+                </div>
+        {% endif %}
+        {% if property.carpet_area %}
+                <div class="col-4">
+                    <strong>{{ property.carpet_area }} {{ property.area_unit }}</strong><br>
+                    <small>Carpet Area</small>
+                </div>
+        {% endif %}
+		
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="mt-4">
+        <h6 class="fw-bold"><i class="bi bi-map"></i> Location</h6>
+        <p class="mb-1">
+            {{ property.locality }}, {{ property.city }} - {{ property.pincode }}
+        </p>
+        {% if property.latitude and property.longitude %}
+            <a target="_blank"
+               href="https://www.google.com/maps?q={{ property.latitude }},{{ property.longitude }}"
+               class="btn btn-sm btn-outline-primary">
+                View on Google Maps
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- AMENITIES -->
+    {% if property.amenities.exists %}
+    <div class="mt-4">
+        <h6 class="fw-bold"><i class="bi bi-stars"></i> Amenities</h6>
+        <div class="d-flex flex-wrap gap-2">
+            {% for amenity in property.amenities.all %}
+                <span class="amenity">✔ {{ amenity.name }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- DESCRIPTION -->
+    <div class="mt-4">
+        <h6 class="fw-bold"><i class="bi bi-card-text"></i> Description</h6>
+        {% if property.short_description %}
+            <p>{{ property.short_description }}</p>
+        {% endif %}
+        <div class="text-muted">
+            {{ property.detailed_description|linebreaks }}
+        </div>
+    </div>
+
+	<!-- MEDIA GALLERY -->
+	{% if property.media.exists %}
+	<div class="mt-4">
+		<h6 class="fw-bold">
+			<i class="bi bi-images"></i> Photos & Media
+		</h6>
+
+		<div class="row">
+			{% for media in property.media.all %}
+			<div class="col-6 col-md-3 mb-3">
+				<div class="card h-100 shadow-sm media-card">
+					<div class="card-body p-2 bg-white">
+
+						{% if media.media_type == 'image' %}
+							<div class="ratio ratio-16x9 bg-light rounded">
+							
+								<img
+									src="{{ media.get_preview_url }}"
+									class="w-100 rounded" style="object-fit:cover;">
+								
+							</div>
+
+						{% elif media.media_type == 'video' %}
+							<div class="ratio ratio-16x9 bg-light rounded">
+								<iframe
+									src="{{ media.get_preview_url }}"
+									style="border:0;background:#f8f9fa;"
+									loading="lazy"
+									allowfullscreen>
+								</iframe>
+							</div>
+
+						{% elif media.media_type == 'doc' %}
+							<div class="text-center py-4">
+								<i class="bi bi-file-earmark-text fs-1 text-secondary"></i>
+								<p class="small mb-0">Document</p>
+							</div>
+						{% endif %}
+
+						<p class="small mt-2 mb-1 fw-semibold">
+							{{ media.title|default:"Media" }}
+						</p>
+
+						<a href="{{ media.google_drive_url }}"
+						   target="_blank"
+						   class="btn btn-sm btn-outline-primary w-100">
+							Open
+						</a>
+
+						{% if media.is_cover %}
+							<span class="badge bg-success mt-1 w-100">Cover</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+	{% if property.brochure_drive_url %}
+	<div class="mt-4">
+		<h6 class="fw-bold">
+			<i class="bi bi-file-earmark-arrow-down"></i> Brochure
+		</h6>
+
+		<a href="{{ property.brochure_drive_url }}"
+		   target="_blank"
+		   class="btn btn-outline-primary">
+			📎 Download Brochure
+		</a>
+	</div>
+	{% endif %}
+
+
+</div>
+
+<!-- STICKY CTA -->
+<div class="sticky-cta">
+    <div class="d-flex gap-2">
+        <a href="tel:{{ property.contact_phone }}" class="btn btn-success w-50">
+            <i class="bi bi-telephone"></i> Call
+        </a>
+		
+		<a target="_blank"
+		   href="https://wa.me/{{ property.contact_whatsapp }}?text=Hi,%20I%20am%20interested%20in%20{{ property.property_name }}"
+		   class="btn btn-dark w-50">
+		   <i class="bi bi-whatsapp"></i> WhatsApp
+		</a>
+		<a target="_blank"
+		   href="https://wa.me/9870548275?text=Hi,%20I%20am%20interested%20in%20{{ property.property_name }}"
+		   class="btn btn-dark w-50">
+		   <i class="bi bi-whatsapp"></i> WhatsApp
+		</a>
+    </div>
+</div>
+
+</body>
+</html>

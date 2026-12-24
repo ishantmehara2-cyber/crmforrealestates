@@ -1,0 +1,530 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block app_title %}CRM Workspace{% endblock %}
+{% block page_title %}CRM Workspace — Unified Operations{% endblock %}
+{% block app_css_files %}
+<style>
+    :root {
+        --sky-blue: #0ea5e9;
+        --sky-blue-light: #7dd3fc;
+        --sky-blue-dark: #0369a1;
+        --sky-blue-bg: #f8fafc;
+        --navy-dark: #0f172a;
+        --sidebar-bg: #1e293b;
+        --text-dark: #334155;
+    }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: var(--sky-blue-bg);
+        color: var(--text-dark);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles */
+    #sidebar {
+        background: linear-gradient(180deg, var(--navy-dark) 0%, var(--sidebar-bg) 100%);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    }
+
+    #sidebar.collapsed {
+        width: 80px;
+    }
+
+    #sidebar.collapsed .sidebar-brand-text,
+    #sidebar.collapsed .nav-item-text,
+    #sidebar.collapsed .user-info-text {
+        display: none !important;
+    }
+
+    #sidebar.collapsed .nav-item {
+        justify-content: center !important;
+        padding: 0.75rem !important;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-brand-icon {
+        width: 38px;
+        height: 38px;
+        background: var(--sky-blue);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: white;
+    }
+
+    .sidebar-brand-text {
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+        overflow-y: auto;
+        height: calc(100vh - 180px);
+    }
+
+    .nav-item {
+        margin: 0.25rem 0.8rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-item.active {
+        background: var(--sky-blue);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.7rem 0.9rem;
+    }
+
+    .nav-icon {
+        font-size: 1.25rem;
+    }
+
+    .nav-item-text {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    /* User Profile in Sidebar */
+    .sidebar-user {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-avatar {
+        width: 38px;
+        height: 38px;
+        background: var(--sky-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: white;
+    }
+
+    .user-info-text h6 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .user-info-text small {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+
+    /* Main Content Area */
+    #main-content {
+        margin-left: 260px;
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+    }
+
+    #main-content.expanded {
+        margin-left: 80px;
+    }
+
+    /* Top Header */
+    .top-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.85rem 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        color: var(--sky-blue-dark);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.25rem 0.5rem;
+        border-radius: 8px;
+    }
+
+    .sidebar-toggle:hover {
+        background: #f1f5f9;
+    }
+
+    .search-box {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-box input {
+        padding: 0.4rem 1rem 0.4rem 2.3rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        width: 100%;
+        font-size: 0.85rem;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    /* Status Bar */
+    .status-bar {
+        background: linear-gradient(90deg, #0f172a, #0284c7);
+        color: white;
+        padding: 0.45rem 1.5rem;
+        font-size: 0.85rem;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+    }
+
+    /* Cards & Tabs */
+    .metric-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        background: white;
+        transition: transform 0.2s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .icon-wrapper {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .workspace-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        padding: 1.5rem;
+    }
+
+    .nav-tabs .nav-link {
+        color: #64748b !important;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 3px solid transparent;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--sky-blue-dark) !important;
+        border-bottom: 3px solid var(--sky-blue-dark);
+        background: transparent;
+    }
+
+    .table thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .badge-due {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        font-weight: 600;
+    }
+
+    .badge-ok {
+        background-color: #dcfce7;
+        color: #15803d;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+{% include 'core/includes/sidebar.html' %}
+
+<!-- Main Content Area -->
+<div id="main-content">
+    {% include 'core/includes/header.html' %}
+
+    <!-- Main Workspace Body -->
+    <div class="p-4">
+
+        <!-- Live Website & Template Control Banner (Tenant Owners Only) -->
+        {% if not is_super_admin %}
+        <div class="card border-0 shadow-lg rounded-4 mb-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-bold mb-1"><i class="bi bi-palette2 me-2 text-info"></i>Website &amp; Templates Control Center</h5>
+                    <p class="mb-0 text-white-50">Select your live portal template (Template 1, 2, or 3) and update your company contact number, WhatsApp, email, logo, and address.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'core:tenant_website_settings' %}" class="btn btn-info text-white fw-bold px-4 shadow-sm" style="background: #0284c7; border: 1px solid #38bdf8;">
+                        <i class="bi bi-gear-fill me-1"></i>Customize Website &amp; Templates
+                    </a>
+                    <a href="{% url 'core:portal_home' %}" target="_blank" class="btn btn-outline-light px-3" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>View Live Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Unified Metrics Header -->
+        <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="metric-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Total Sales Leads</span>
+                            <h2 class="fw-bold my-1">{{ total_leads }}</h2>
+                            <span class="badge bg-warning-subtle text-warning border">Unassigned: {{ unassigned_leads }}</span>
+                        </div>
+                        <div class="icon-wrapper bg-primary-subtle text-primary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="metric-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Active Rentals</span>
+                            <h2 class="fw-bold my-1">{{ total_rentals }}</h2>
+                            <span class="text-muted small">Agreements Recorded</span>
+                        </div>
+                        <div class="icon-wrapper bg-info-subtle text-info">
+                            <i class="bi bi-key"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="metric-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Renewals Due</span>
+                            <h2 class="fw-bold my-1 text-danger">{{ due_rentals_count }}</h2>
+                            <span class="text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>Action Needed</span>
+                        </div>
+                        <div class="icon-wrapper bg-danger-subtle text-danger">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="metric-card p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Listed Properties</span>
+                            <h2 class="fw-bold my-1">{{ total_properties }}</h2>
+                            <span class="text-success small fw-medium"><i class="bi bi-check-circle me-1"></i>Active Listings</span>
+                        </div>
+                        <div class="icon-wrapper bg-success-subtle text-success">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unified Tabbed Workspace Container -->
+        <div class="workspace-card">
+            <!-- Nav Tabs -->
+            <ul class="nav nav-tabs mb-4" id="workspaceTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales-content" type="button" role="tab">
+                        <i class="bi bi-bar-chart-line me-2 text-primary"></i>Sales & Lead Performance
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="rentals-tab" data-bs-toggle="tab" data-bs-target="#rentals-content" type="button" role="tab">
+                        <i class="bi bi-file-earmark-text me-2 text-info"></i>Rental & Renewal Agreements
+                        {% if due_rentals_count > 0 %}
+                        <span class="badge bg-danger rounded-pill ms-2">{{ due_rentals_count }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Contents -->
+            <div class="tab-content" id="workspaceTabContent">
+
+                <!-- TAB 1: Sales & Lead Performance -->
+                <div class="tab-pane fade show active" id="sales-content" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Sales Representative & Lead Metrics</h6>
+                        <a href="{% url 'core:direct_enquiry_list' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-eye me-1"></i> View All Enquiries
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Sales Representative</th>
+                                    <th>Email</th>
+                                    <th>Designation</th>
+                                    <th>Role</th>
+                                    <th class="text-end">Assigned Leads</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in sales_perf %}
+                                <tr>
+                                    <td class="fw-bold">
+                                        <i class="bi bi-person-circle text-primary me-2"></i>{{ person.name }}
+                                    </td>
+                                    <td>{{ person.email }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ person.designation }}</span></td>
+                                    <td>{{ person.role }}</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary rounded-pill fs-6 px-3">{{ person.total_leads }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No sales metrics recorded yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Rental & Renewal Agreements -->
+                <div class="tab-pane fade" id="rentals-content" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Active Rental Agreements & Upcoming Renewals</h6>
+                        <a href="/rentals/create/" class="btn btn-sm btn-info text-dark fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i> Create Rental Agreement
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Property</th>
+                                    <th>Tenant Details</th>
+                                    <th>Owner Details</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Period</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rental in rentals %}
+                                <tr>
+                                    <td class="fw-bold text-muted">{{ rental.id }}</td>
+                                    <td class="fw-bold text-dark">{{ rental.property_display }}</td>
+                                    <td>
+                                        <span class="d-block fw-semibold">{{ rental.tenant_name }}</span>
+                                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ rental.tenant_mobile }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="d-block fw-semibold">{{ rental.owner_name }}</span>
+                                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ rental.owner_mobile }}</small>
+                                    </td>
+                                    <td>{{ rental.start_date|date:"d M Y" }}</td>
+                                    <td class="fw-semibold">{{ rental.end_date|date:"d M Y"|default:"-" }}</td>
+                                    <td>{{ rental.total_months }} Mo</td>
+                                    <td>
+                                        {% if rental.is_due %}
+                                        <span class="badge badge-due px-3 py-1 rounded-pill"><i class="bi bi-clock-history me-1"></i>Renewal Due</span>
+                                        {% else %}
+                                        <span class="badge badge-ok px-3 py-1 rounded-pill"><i class="bi bi-check-circle me-1"></i>Active</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">No rental agreements found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
+    sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    });
+
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        };
+        document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+{% endblock %}

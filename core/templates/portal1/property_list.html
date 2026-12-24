@@ -1,0 +1,254 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+.card {
+    position: relative;
+    transition: 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-4px);
+}
+
+/* Featured Ribbon */
+.ribbon {
+    position: absolute;
+    top: 10px;
+    left: -5px;
+    background: #ff5a5f;
+    color: white;
+    padding: 5px 15px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 4px;
+    z-index: 10;
+}
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- ================= FILTER SIDEBAR ================= -->
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm"
+                 style="position:sticky; top:90px;">
+
+                <form method="get">
+
+                    <!-- CATEGORY -->
+                    <select name="category" class="form-select mb-3">
+                        <option value="">All Categories</option>
+                        {% for value, label in category_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.category == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- SUB TYPE -->
+                    <select name="sub_type" class="form-select mb-3">
+                        <option value="">Property Type</option>
+                        {% for value, label in sub_type_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.sub_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- TRANSACTION -->
+                    <select name="transaction" class="form-select mb-3">
+                        <option value="">Transaction Type</option>
+                        {% for value, label in transaction_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.transaction == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- PROJECT TYPE -->
+                    <select name="project_type" class="form-select mb-3">
+                        <option value="">Project Type</option>
+                        {% for value, label in project_type_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.project_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- UNIT TYPE -->
+                    <select name="unit_type" class="form-select mb-3">
+                        <option value="">Unit Type</option>
+                        {% for value, label in unit_type_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.unit_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- FURNISHING -->
+                    <select name="furnishing" class="form-select mb-3">
+                        <option value="">Furnishing</option>
+                        {% for value, label in furnishing_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.furnishing == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="btn btn-primary w-100">
+                        Apply Filters
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= LISTING SECTION ================= -->
+        <div class="col-md-9">
+
+            <!-- RESULT COUNT -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">
+                    {{ page_obj.paginator.count }} Properties Found
+                </h5>
+            </div>
+
+            {% for item in property_cards  %}
+            <div class="card mb-4 shadow-sm border-0 rounded-4">
+
+
+
+                <div class="row g-0">
+
+                    <!-- IMAGE -->
+                    <div class="col-md-4">
+                        {% if item.cover %}
+                            <img src="{{ item.cover.get_preview_url }}"
+                                 class="img-fluid rounded-start"
+                                 style="height:240px;object-fit:cover;">
+                        {% else %}
+                            <img src="{% static 'images/dummy-property.jpg' %}"
+                                 class="img-fluid rounded-start"
+                                 style="height:240px;object-fit:cover;">
+                        {% endif %}
+                    </div>
+
+                    <!-- DETAILS -->
+                    <div class="col-md-8">
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between">
+                                <h5 class="fw-bold">
+                                    {{ item.property.property_name }}
+                                </h5>
+
+                                <h5 class="text-success fw-bold">
+                                    ₹ {{ item.property.get_price_display }}
+                                </h5>
+                            </div>
+
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-geo-alt"></i>
+                                {{ item.property.locality }}, {{ item.property.city }}
+                            </p>
+
+                            <!-- PROPERTY SPECS -->
+                            <div class="d-flex gap-4 mb-2 small text-muted">
+
+                                <div>
+                                    <i class="bi bi-house"></i>
+                                    {{ item.property.get_unit_type_display }}
+                                </div>
+
+                                <div>
+                                    <i class="bi bi-aspect-ratio"></i>
+                                    {{ item.property.super_builtup_area }}
+                                    {{ item.property.area_unit }}
+                                </div>
+
+                                <div>
+                                    <i class="bi bi-stars"></i>
+                                    {{ item.property.get_furnishing_status_display }}
+                                </div>
+
+                                <div>
+                                    <i class="bi bi-arrow-left-right"></i>
+                                    {{ item.property.get_transaction_type_display }}
+                                </div>
+
+                            </div>
+
+                            <p class="small text-muted">
+                                {{ item.property.short_description|truncatewords:20 }}
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+
+                                <span class="small text-muted">
+                                    Posted {{ item.days_ago }} days ago
+                                </span>
+
+                                <a  href="{% url 'core:public_property_detail' item.property.website_slug %}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    View Details
+                                </a>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {% empty %}
+                <div class="alert alert-warning">
+                    No properties found.
+                </div>
+            {% endfor %}
+
+            <!-- ================= PAGINATION ================= -->
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}">
+                               Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}">
+                               Next
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
